@@ -9,7 +9,6 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableMapping
 import copy
 from functools import partial
-import math
 import re
 import typing as t
 
@@ -2182,9 +2181,9 @@ def to_list(obj, split_strings=True):
 
 def to_number(obj: t.Any, precision: int = 0) -> t.Union[float, None]:
     """
-    Convert `obj` to a number. All numbers are retuned as ``float``. If precision is negative, round
-    `obj` to the nearest positive integer place. If `obj` can't be converted to a number, ``None``
-    is returned.
+    Convert `obj` to a number. All numbers are returned as ``float``. If precision is negative,
+    round `obj` down to the specified place to the left of the decimal point. If `obj` can't be
+    converted to a number, ``None`` is returned.
 
     Args:
         obj: Object to convert.
@@ -2206,10 +2205,7 @@ def to_number(obj: t.Any, precision: int = 0) -> t.Union[float, None]:
     """
     try:
         if precision < 0:
-            # Round down since negative `precision` means we are going to the nearest positive
-            # integer place.
-            factor = pow(10, precision)
-            num = math.floor(float(obj) * factor) / factor
+            num = pyd.floor(float(obj), precision)
         else:
             num = pyd.round_(float(obj), precision)
     except Exception:
