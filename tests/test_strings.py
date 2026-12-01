@@ -37,6 +37,10 @@ parametrize = pytest.mark.parametrize
         (8, "8"),
         ("", ""),
         (None, ""),
+        ("1st place", "1stPlace"),
+        ("the 3rd one", "the3rdOne"),
+        ("2ndItem", "2ndItem"),
+        ("21ST CENTURY", "21stCentury"),
     ],
 )
 def test_camel_case(case, expected):
