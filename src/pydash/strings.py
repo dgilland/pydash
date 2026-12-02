@@ -443,7 +443,8 @@ def camel_case(text: t.Any) -> str:
     .. versionchanged:: 5.0.0
         Improved unicode word support.
     """
-    text = "".join(word.title() for word in compounder(text))
+    # Not str.title(), which also capitalizes a letter after a digit, as in "1St"
+    text = "".join(word.capitalize() for word in compounder(text))
     return text[:1].lower() + text[1:]
 
 
