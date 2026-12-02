@@ -1867,6 +1867,51 @@ def test_to_integer_string_subclass_fallback(case, expected):
     assert _.to_integer(StringSubclass(case)) == expected
 
 
+@parametrize("subclass", [False, True])
+@parametrize(
+    "value,expected",
+    [
+        ("0.99999999999999999", 0),
+        ("-0.99999999999999999", 0),
+        ("1.99999999999999999", 1),
+        ("-1.99999999999999999", -1),
+        ("9007199254740993.9", 9007199254740993),
+        ("-9007199254740993.9", -9007199254740993),
+        ("9.99999999999999999e-1", 0),
+        ("1e30", 10**30),
+    ],
+)
+def test_to_integer_preserves_fractional_string_precision(value, expected, subclass):
+    class StringSubclass(str):
+        pass
+
+    if subclass:
+        value = StringSubclass(value)
+    result = _.to_integer(value)
+    assert result == expected
+    assert type(result) is int
+    assert _.chain(value).to_integer().value() == expected
+
+
+@parametrize(
+    "value,expected",
+    [
+        ("1__2", 0),
+        ("_1", 0),
+        ("1_.2", 0),
+        ("1_2.9", 12),
+        ("NaN", 0),
+        ("Infinity", 0),
+        ("1e400", 0),
+        ("1e-9999999999999999999", 0),
+        ("  +1.9  ", 1),
+        ("١.٩", 1),
+    ],
+)
+def test_to_integer_preserves_float_string_syntax_and_fallback(value, expected):
+    assert _.to_integer(value) == expected
+
+
 def test_to_integer_preserves_float_conversion_protocol():
     class FloatConvertible:
         def __int__(self):

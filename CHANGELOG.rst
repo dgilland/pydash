@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Truncate fractional and exponential strings in ``to_integer`` without rounding their integer part through a float.
 - Keep the letters of an ordinal such as ``1st`` or ``2nd`` in lower case in ``camel_case``.
 - Evaluate long lazy chains without reaching Python's recursion limit.
 - Preserve positional-only callback arguments when ``partial`` or ``partial_right`` binds a keyword with the same name through ``**kwargs``.
