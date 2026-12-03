@@ -230,10 +230,37 @@ def test_decapitalize(case, expected):
         (("abc", "b", 2), True),
         (("abc", "b", 1), False),
         ((6.34, "b", 1), False),
+        (("abc", "b", -1), True),
+        (("abc", "c", -1), False),
+        (("abc", "", 0), True),
+        (("abc", "a", -100), False),
+        (("abc", "", -(10**100)), True),
+        (("abc", "c", 10**100), True),
+        (("a\u2603b", "\u2603", -1), True),
     ],
 )
 def test_ends_with(case, expected):
     assert _.ends_with(*case) == expected
+
+
+def test_ends_with_index_position():
+    class Position:
+        def __index__(self):
+            return -1
+
+    assert _.ends_with("abc", "b", Position())
+
+
+def test_ends_with_preserves_string_subclass_slices():
+    class CustomText(str):
+        def __getitem__(self, key):
+            return "custom"
+
+        def endswith(self, target):
+            raise AssertionError("The sliced value should handle the suffix check")
+
+    assert _.ends_with(CustomText("abc"), "tom")
+    assert _.ends_with(CustomText("abc"), "tom", 2)
 
 
 @parametrize(

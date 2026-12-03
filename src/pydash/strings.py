@@ -679,6 +679,9 @@ def ends_with(text: t.Any, target: t.Any, position: t.Union[int, None] = None) -
     target = pyd.to_string(target)
     text = pyd.to_string(text)
 
+    if type(text) is str:
+        return text.endswith(target, 0, position)
+
     if position is None:
         position = len(text)
 
