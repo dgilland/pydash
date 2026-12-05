@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Recover finite ``scale`` results when mixed integer/float arithmetic overflows while converting an integer.
 - Keep the letters of an ordinal such as ``1st`` or ``2nd`` in lower case in ``camel_case``.
 - Evaluate long lazy chains without reaching Python's recursion limit.
 - Preserve positional-only callback arguments when ``partial`` or ``partial_right`` binds a keyword with the same name through ``**kwargs``.
