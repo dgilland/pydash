@@ -389,15 +389,11 @@ def clamp(x: NumT, lower: NumT2, upper: t.Union[NumT3, None] = None) -> t.Union[
     .. versionadded:: 4.0.0
     """
     if upper is None:
-        upper = lower  # type: ignore
-        lower = x  # type: ignore
+        # Only an upper bound was given.
+        return lower if x > lower else x  # type: ignore
 
-    if x < lower:
-        x = lower  # type: ignore
-    elif x > upper:  # type: ignore
-        x = upper  # type: ignore
-
-    return x
+    # Apply the upper bound first so that `lower` wins when the bounds are reversed (as in Lodash).
+    return max(min(x, upper), lower)  # type: ignore
 
 
 def divide(dividend: t.Union[NumberT, None], divisor: t.Union[NumberT, None]) -> float:
