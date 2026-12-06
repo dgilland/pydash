@@ -1055,6 +1055,8 @@ def test_starts_with(case, expected):
             'a <a href="#">link</a><script>alert("hello world!")</script>',
             'a linkalert("hello world!")',
         ),
+        ("a<!-- <b>old</b> -->c", "ac"),
+        ("a<!--\n1 > 0\n-->c", "ac"),
         ("", ""),
         (None, ""),
     ],

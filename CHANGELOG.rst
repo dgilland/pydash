@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Remove a whole HTML comment in ``strip_tags``. A comment with a ``>`` or a tag in it left its text and ``-->`` behind.
 - Avoid copying the bounded prefix of a plain string in ``ends_with``.
 - Return ``lower`` from ``clamp`` for every number when the bounds are reversed, instead of a result that depends on the number.
 - Recover finite ``scale`` results when mixed integer/float arithmetic overflows while converting an integer.
