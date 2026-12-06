@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Return ``lower`` from ``clamp`` for every number when the bounds are reversed, instead of a result that depends on the number.
 - Recover finite ``scale`` results when mixed integer/float arithmetic overflows while converting an integer.
 - Keep collection iteratee arguments out of keyword-only and keyword-bound parameters in ``curry`` and ``curry_right``.
 - Truncate fractional and exponential strings in ``to_integer`` without rounding their integer part through a float.
