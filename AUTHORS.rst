@@ -11,7 +11,6 @@ Lead
 Contributors
 ------------
 
-- Khushal Dangar, `khushalx@github <https://github.com/khushalx>`_
 - Nathan Cahill, `nathancahill@github <https://github.com/nathancahill>`_
 - Klaus Sevensleeper, `k7sleeper@github <https://github.com/k7sleeper>`_
 - Bharadwaj Yarlagadda, `bharadwajyarlagadda@github <https://github.com/bharadwajyarlagadda>`_
@@ -102,3 +101,4 @@ Contributors
 - Twiink, `Twiink@github <https://github.com/Twiink>`_
 - Tanveer Singh, `tanveerchana@github <https://github.com/tanveerchana>`_
 - wissaaamm, `wissaaamm@github <https://github.com/wissaaamm>`_
+- Khushal Dangar, `khushalx@github <https://github.com/khushalx>`_
