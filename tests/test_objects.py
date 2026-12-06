@@ -1941,6 +1941,11 @@ def test_to_number(case, expected):
     assert _.to_number(*case) == expected
 
 
+@parametrize("value", [100_000_000_000, 100_000_000_000.0, "100000000000"])
+def test_to_number_negative_precision_preserves_exact_multiple(value):
+    assert _.to_number(value, -11) == 100_000_000_000.0
+
+
 @parametrize("value", [1e308, -1e308, "1e308", "-1e308"])
 @parametrize("precision", [1, 100, 308])
 def test_to_number_finite_overflow(value, precision):

@@ -101,3 +101,4 @@ Contributors
 - Muneer Alam, `Muneer320@github <https://github.com/Muneer320>`_
 - Twiink, `Twiink@github <https://github.com/Twiink>`_
 - Tanveer Singh, `tanveerchana@github <https://github.com/tanveerchana>`_
+- wissaaamm, `wissaaamm@github <https://github.com/wissaaamm>`_
