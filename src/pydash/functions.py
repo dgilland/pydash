@@ -251,6 +251,31 @@ class Curry(t.Generic[T1, T]):
     @cached_property
     def _argcount(self) -> t.Optional[int]:
         argcount = self.arity - len(self.args) - len(self.kwargs)
+        try:
+            parameters = list(signature(self.func, follow_wrapped=False).parameters.values())
+        except (TypeError, ValueError):
+            pass
+        else:
+            positional = [
+                param
+                for param in parameters
+                if param.kind in (Parameter.POSITIONAL_ONLY, Parameter.POSITIONAL_OR_KEYWORD)
+            ]
+            positional_limit = next(
+                (
+                    index
+                    for index, param in enumerate(positional)
+                    if param.kind == Parameter.POSITIONAL_OR_KEYWORD and param.name in self.kwargs
+                ),
+                None,
+            )
+            if positional_limit is None and not any(
+                param.kind == Parameter.VAR_POSITIONAL for param in parameters
+            ):
+                positional_limit = len(positional)
+            if positional_limit is not None:
+                # Iteratee arguments cannot fill keyword-only or keyword-bound parameters.
+                argcount = min(argcount, max(0, positional_limit - len(self.args)))
         return argcount if argcount >= 0 else None
 
 

@@ -7,6 +7,10 @@ Unreleased
 ----------
 
 - Return ``lower`` from ``clamp`` for every number when the bounds are reversed, instead of a result that depends on the number.
+- Recover finite ``scale`` results when mixed integer/float arithmetic overflows while converting an integer.
+- Keep collection iteratee arguments out of keyword-only and keyword-bound parameters in ``curry`` and ``curry_right``.
+- Truncate fractional and exponential strings in ``to_integer`` without rounding their integer part through a float.
+- Split an emoji from the words around it in ``words`` and the case functions built on it, such as ``kebab_case`` and ``start_case``, as Lodash does. Emoji were not recognized, so ``foo😀bar`` was one word.
 - Keep the letters of an ordinal such as ``1st`` or ``2nd`` in lower case in ``camel_case``.
 - Evaluate long lazy chains without reaching Python's recursion limit.
 - Preserve positional-only callback arguments when ``partial`` or ``partial_right`` binds a keyword with the same name through ``**kwargs``.
@@ -27,6 +31,7 @@ Unreleased
 - Search integer values in ``last_index_of`` ranges arithmetically and support lengths larger than ``sys.maxsize``.
 - Include every input array's element type in the result annotations of ``union_with``.
 - Preserve finite values in ``to_number`` when scaling for rounding would overflow.
+- Preserve exact multiples when ``to_number`` rounds down at a negative precision.
 - Keep an escaped backslash (``\\``) that comes right before a ``.`` path delimiter as part of the key in ``to_path`` and deep path functions such as ``get`` and ``set_``, instead of dropping it.
 - Require literal mapping keys in partial matches instead of matching missing numeric strings against integer keys, including when filtering collections with object predicates.
 - Limit temporary strings in ``pad``, ``pad_start``, and ``pad_end`` to the needed padding.

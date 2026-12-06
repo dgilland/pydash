@@ -1058,8 +1058,19 @@ def scale(array, maximum: NumberT = 1):
     array_max = max(array)
     scaled_values = []
     for item in array:
-        ratio = item / array_max
-        scaled = ratio * maximum
+        try:
+            ratio = item / array_max
+            scaled = ratio * maximum
+        except OverflowError:
+            if not all(
+                type(value) is int or (type(value) is float and math.isfinite(value))
+                for value in (item, array_max, maximum)
+            ):
+                raise
+            # Mixed arithmetic can fail while converting an integer to float.
+            exact = Fraction(item) * Fraction(maximum) / Fraction(array_max)
+            scaled_values.append(float(exact))
+            continue
         if (
             type(ratio) is float
             and (math.isinf(ratio) or abs(ratio) < sys.float_info.min)

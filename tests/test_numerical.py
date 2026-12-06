@@ -448,6 +448,23 @@ def test_scale_recovers_from_extreme_intermediate_ratios(values, maximum, expect
     assert _.scale(iter(values), maximum) == expected
 
 
+@parametrize(
+    "values,maximum,expected",
+    [
+        ([-(10**400), 1.0], 1e-100, [-1e300, 1e-100]),
+        ([0.5, 10**400], 10**300, [5e-101, 1e300]),
+    ],
+)
+def test_scale_recovers_from_integer_float_conversion_overflow(values, maximum, expected):
+    assert _.scale(values, maximum) == pytest.approx(expected, abs=0)
+
+
+@parametrize("values", [[-(10**400), math.inf], [-(10**400), 1.0]])
+def test_scale_preserves_unrecoverable_integer_overflow(values):
+    with pytest.raises(OverflowError):
+        _.scale(values)
+
+
 @parametrize("iterable", [iter, lambda values: (value for value in values)])
 @parametrize(
     "values,maximum,expected",
