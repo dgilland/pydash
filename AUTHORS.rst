@@ -102,3 +102,4 @@ Contributors
 - Tanveer Singh, `tanveerchana@github <https://github.com/tanveerchana>`_
 - wissaaamm, `wissaaamm@github <https://github.com/wissaaamm>`_
 - Khushal Dangar, `khushalx@github <https://github.com/khushalx>`_
+- longint2, `longint2@github <https://github.com/longint2>`_

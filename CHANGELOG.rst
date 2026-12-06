@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Recover finite ``scale`` results when mixed integer/float arithmetic overflows while converting an integer.
 - Keep collection iteratee arguments out of keyword-only and keyword-bound parameters in ``curry`` and ``curry_right``.
 - Truncate fractional and exponential strings in ``to_integer`` without rounding their integer part through a float.
 - Split an emoji from the words around it in ``words`` and the case functions built on it, such as ``kebab_case`` and ``start_case``, as Lodash does. Emoji were not recognized, so ``foo😀bar`` was one word.
