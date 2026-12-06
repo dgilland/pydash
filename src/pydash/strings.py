@@ -679,6 +679,11 @@ def ends_with(text: t.Any, target: t.Any, position: t.Union[int, None] = None) -
     target = pyd.to_string(target)
     text = pyd.to_string(text)
 
+    # Only use the optimized path for exact str instances. Subclasses may override
+    # slicing behavior, which must remain compatible with the original implementation.
+    if type(text) is str:
+        return text.endswith(target, 0, position)
+
     if position is None:
         position = len(text)
 

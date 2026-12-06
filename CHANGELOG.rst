@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Avoid copying the bounded prefix of a plain string in ``ends_with``.
 - Return ``lower`` from ``clamp`` for every number when the bounds are reversed, instead of a result that depends on the number.
 - Recover finite ``scale`` results when mixed integer/float arithmetic overflows while converting an integer.
 - Keep collection iteratee arguments out of keyword-only and keyword-bound parameters in ``curry`` and ``curry_right``.

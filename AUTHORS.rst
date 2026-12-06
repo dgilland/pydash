@@ -103,3 +103,4 @@ Contributors
 - wissaaamm, `wissaaamm@github <https://github.com/wissaaamm>`_
 - Khushal Dangar, `khushalx@github <https://github.com/khushalx>`_
 - longint2, `longint2@github <https://github.com/longint2>`_
+- Mateeh Ullah, `MateehUllah@github <https://github.com/MateehUllah>`_
