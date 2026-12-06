@@ -393,6 +393,81 @@ def test_curry_infers_multiple_keyword_only_parameters_on_methods(curry):
     assert format_value(prefix="(")(suffix=")") == "(value)"
 
 
+@pytest.mark.parametrize("curry", [_.curry, _.curry_right])
+@pytest.mark.parametrize("chained", [False, True])
+def test_curry_keyword_only_parameters_as_iteratee(curry, chained):
+    def decorate(value, *, prefix, suffix):
+        return prefix + value + suffix
+
+    curried = curry(decorate)
+    assert curried("x")(prefix="[")(suffix="]") == "[x]"
+    if chained:
+        pending = _.chain(["x", "y"]).map_(curried).value()
+    else:
+        pending = _.map_(["x", "y"], curried)
+    assert [func(prefix="[")(suffix="]") for func in pending] == ["[x]", "[y]"]
+    assert _.map_(["x", "y"], curried(prefix="(", suffix=")")) == ["(x)", "(y)"]
+
+
+@pytest.mark.parametrize("curry", [_.curry, _.curry_right])
+@pytest.mark.parametrize("callable_instance", [False, True])
+def test_curry_keyword_only_method_as_iteratee(curry, callable_instance):
+    class Formatter:
+        def __call__(self, value, *, suffix):
+            return value + suffix
+
+    formatter = Formatter()
+    func = formatter if callable_instance else formatter.__call__
+    pending = _.map_(["x", "y"], curry(func))
+    assert [func(suffix="!") for func in pending] == ["x!", "y!"]
+
+
+@pytest.mark.parametrize("curry", [_.curry, _.curry_right])
+def test_curry_only_keyword_parameters_as_iteratee(curry):
+    def decorate(*, value):
+        return value + "!"
+
+    pending = _.map_(["ignored", "also ignored"], curry(decorate))
+    assert [func(value="x") for func in pending] == ["x!", "x!"]
+
+
+@pytest.mark.parametrize("curry", [_.curry, _.curry_right])
+def test_curry_keyword_bound_middle_parameter_as_iteratee(curry):
+    def join(left, separator, right):
+        return left + separator + right
+
+    curried = curry(join)(separator="-")
+    assert curried("x")(right="!") == "x-!"
+    pending = _.map_(["x", "y"], curried)
+    assert [func(right="!") for func in pending] == ["x-!", "y-!"]
+
+
+def test_curry_keyword_bound_parameter_after_stored_positional_as_iteratee():
+    def join(prefix, value, separator, suffix):
+        return prefix + value + separator + suffix
+
+    curried = _.curry(join)("[")(separator="-")
+    pending = _.map_(["x", "y"], curried)
+    assert [func(suffix="]") for func in pending] == ["[x-]", "[y-]"]
+
+
+@pytest.mark.parametrize("curry", [_.curry, _.curry_right])
+def test_curry_iteratee_preserves_variadic_and_uninspectable_callables(curry):
+    assert _.map_(["x", "y"], curry(lambda *args: args, arity=2)) == [("x", 0), ("y", 1)]
+    assert _.map_([[1, 2], [3, 4]], curry(max, arity=1)) == [2, 4]
+
+
+@pytest.mark.parametrize("curry", [_.curry, _.curry_right])
+def test_curry_iteratee_positional_only_name_can_be_bound_in_kwargs(curry):
+    def collect(value, /, **kwargs):
+        return value, kwargs
+
+    assert _.map_([1, 2], curry(collect, arity=2)(value="keyword")) == [
+        (1, {"value": "keyword"}),
+        (2, {"value": "keyword"}),
+    ]
+
+
 @parametrize(
     "case,arglist,expected",
     [

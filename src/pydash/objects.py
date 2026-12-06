@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, MutableMapping
 import copy
+from decimal import Decimal, InvalidOperation
 from functools import partial
-import math
 import re
 import typing as t
 
@@ -2080,6 +2080,8 @@ def to_integer(obj: t.Any) -> int:
         3
         >>> to_integer("3.9")
         3
+        >>> to_integer("0.99999999999999999")
+        0
         >>> to_integer("invalid")
         0
 
@@ -2093,7 +2095,16 @@ def to_integer(obj: t.Any) -> int:
         try:
             return int(str.__str__(obj))
         except ValueError:
-            pass
+            try:
+                # Retain float's accepted syntax and non-finite fallback, but truncate
+                # fractional strings before binary rounding can change their integer part.
+                num = int(float(obj))
+            except (ValueError, OverflowError):
+                return 0
+            try:
+                return int(Decimal(str.__str__(obj)))
+            except (InvalidOperation, ValueError, OverflowError):
+                return num
 
     try:
         # Convert to float first to handle converting floats as string since int('1.1') would fail
@@ -2182,9 +2193,9 @@ def to_list(obj, split_strings=True):
 
 def to_number(obj: t.Any, precision: int = 0) -> t.Union[float, None]:
     """
-    Convert `obj` to a number. All numbers are retuned as ``float``. If precision is negative, round
-    `obj` to the nearest positive integer place. If `obj` can't be converted to a number, ``None``
-    is returned.
+    Convert `obj` to a number. All numbers are returned as ``float``. If precision is negative,
+    round `obj` down to the specified place to the left of the decimal point. If `obj` can't be
+    converted to a number, ``None`` is returned.
 
     Args:
         obj: Object to convert.
@@ -2206,10 +2217,7 @@ def to_number(obj: t.Any, precision: int = 0) -> t.Union[float, None]:
     """
     try:
         if precision < 0:
-            # Round down since negative `precision` means we are going to the nearest positive
-            # integer place.
-            factor = pow(10, precision)
-            num = math.floor(float(obj) * factor) / factor
+            num = pyd.floor(float(obj), precision)
         else:
             num = pyd.round_(float(obj), precision)
     except Exception:

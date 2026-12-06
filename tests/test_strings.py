@@ -1486,6 +1486,12 @@ def test_url_preserves_scheme_relative_authorities(paths, expected):
         ("enable 24h format", ["enable", "24", "h", "format"]),
         ("tooLegit2Quit", ["too", "Legit", "2", "Quit"]),
         ("xhr2Request", ["xhr", "2", "Request"]),
+        ("foo😀bar", ["foo", "😀", "bar"]),
+        ("😀😀", ["😀", "😀"]),
+        ("a👍🏽b", ["a", "👍🏽", "b"]),
+        ("x🇮🇳y", ["x", "🇮🇳", "y"]),
+        ("a👨‍👩‍👧b", ["a", "👨‍👩‍👧", "b"]),
+        ("1😀", ["1", "😀"]),
         (" ", []),
         ("", []),
         (None, []),
@@ -1493,6 +1499,21 @@ def test_url_preserves_scheme_relative_authorities(paths, expected):
 )
 def test_words(case, expected):
     assert _.words(case) == expected
+
+
+@parametrize(
+    "function,expected",
+    [
+        (_.camel_case, "foo😀Bar"),
+        (_.kebab_case, "foo-😀-bar"),
+        (_.snake_case, "foo_😀_bar"),
+        (_.start_case, "Foo 😀 Bar"),
+        (_.lower_case, "foo 😀 bar"),
+        (_.upper_case, "FOO 😀 BAR"),
+    ],
+)
+def test_case_functions_split_an_emoji(function, expected):
+    assert function("foo😀bar") == expected
 
 
 @parametrize(

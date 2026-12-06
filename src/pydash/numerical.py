@@ -389,15 +389,11 @@ def clamp(x: NumT, lower: NumT2, upper: t.Union[NumT3, None] = None) -> t.Union[
     .. versionadded:: 4.0.0
     """
     if upper is None:
-        upper = lower  # type: ignore
-        lower = x  # type: ignore
+        # Only an upper bound was given.
+        return lower if x > lower else x  # type: ignore
 
-    if x < lower:
-        x = lower  # type: ignore
-    elif x > upper:  # type: ignore
-        x = upper  # type: ignore
-
-    return x
+    # Apply the upper bound first so that `lower` wins when the bounds are reversed (as in Lodash).
+    return max(min(x, upper), lower)  # type: ignore
 
 
 def divide(dividend: t.Union[NumberT, None], divisor: t.Union[NumberT, None]) -> float:
@@ -1062,8 +1058,19 @@ def scale(array, maximum: NumberT = 1):
     array_max = max(array)
     scaled_values = []
     for item in array:
-        ratio = item / array_max
-        scaled = ratio * maximum
+        try:
+            ratio = item / array_max
+            scaled = ratio * maximum
+        except OverflowError:
+            if not all(
+                type(value) is int or (type(value) is float and math.isfinite(value))
+                for value in (item, array_max, maximum)
+            ):
+                raise
+            # Mixed arithmetic can fail while converting an integer to float.
+            exact = Fraction(item) * Fraction(maximum) / Fraction(array_max)
+            scaled_values.append(float(exact))
+            continue
         if (
             type(ratio) is float
             and (math.isinf(ratio) or abs(ratio) < sys.float_info.min)

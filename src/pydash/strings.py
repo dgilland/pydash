@@ -338,7 +338,7 @@ RS_ASCII_WORDS = "/[^\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]+/g"
 RS_LATIN1 = "/[\xc0-\xff\u0100-\u017f]/g"
 
 # Used to compose unicode character classes.
-RS_ASTRAL_RANGE = "\\ud800-\\udfff"
+RS_ASTRAL_RANGE = "\\U00010000-\\U0010ffff"
 RS_COMBO_MARKS_RANGE = "\\u0300-\\u036f"
 RE_COMBO_HALF_MARKS_RANGE = "\\ufe20-\\ufe2f"
 RS_COMBO_SYMBOLS_RANGE = "\\u20d0-\\u20ff"
@@ -376,11 +376,11 @@ RS_MISC = (
     f"[^{RS_ASTRAL_RANGE}{RS_BREAK_RANGE}{RS_DIGIT}"
     f"{RS_DINGBAT_RANGE}{RS_LOWER_RANGE}{RS_UPPER_RANGE}]"
 )
-RS_FITZ = "\\ud83c[\\udffb-\\udfff]"
+RS_FITZ = "[\\U0001f3fb-\\U0001f3ff]"
 RS_MODIFIER = f"(?:{RS_COMBO}|{RS_FITZ})"
 RS_NON_ASTRAL = f"[^{RS_ASTRAL_RANGE}]"
-RS_REGIONAL = "(?:\\ud83c[\\udde6-\\uddff]){2}"
-RS_SURR_PAIR = "[\\ud800-\\udbff][\\udc00-\\udfff]"
+RS_REGIONAL = "(?:[\\U0001f1e6-\\U0001f1ff]){2}"
+RS_SURR_PAIR = "[\\U00010000-\\U0010ffff]"
 RS_UPPER = f"[{RS_UPPER_RANGE}]"
 RS_ZWJ = "\\u200d"
 
