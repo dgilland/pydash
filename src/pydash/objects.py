@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, MutableMapping
 import copy
+from decimal import Decimal, InvalidOperation
 from functools import partial
 import re
 import typing as t
@@ -2079,6 +2080,8 @@ def to_integer(obj: t.Any) -> int:
         3
         >>> to_integer("3.9")
         3
+        >>> to_integer("0.99999999999999999")
+        0
         >>> to_integer("invalid")
         0
 
@@ -2092,7 +2095,16 @@ def to_integer(obj: t.Any) -> int:
         try:
             return int(str.__str__(obj))
         except ValueError:
-            pass
+            try:
+                # Retain float's accepted syntax and non-finite fallback, but truncate
+                # fractional strings before binary rounding can change their integer part.
+                num = int(float(obj))
+            except (ValueError, OverflowError):
+                return 0
+            try:
+                return int(Decimal(str.__str__(obj)))
+            except (InvalidOperation, ValueError, OverflowError):
+                return num
 
     try:
         # Convert to float first to handle converting floats as string since int('1.1') would fail

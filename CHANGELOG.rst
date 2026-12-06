@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Truncate fractional and exponential strings in ``to_integer`` without rounding their integer part through a float.
 - Split an emoji from the words around it in ``words`` and the case functions built on it, such as ``kebab_case`` and ``start_case``, as Lodash does. Emoji were not recognized, so ``foo😀bar`` was one word.
 - Keep the letters of an ordinal such as ``1st`` or ``2nd`` in lower case in ``camel_case``.
 - Evaluate long lazy chains without reaching Python's recursion limit.

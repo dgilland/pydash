@@ -101,3 +101,4 @@ Contributors
 - Twiink, `Twiink@github <https://github.com/Twiink>`_
 - Tanveer Singh, `tanveerchana@github <https://github.com/tanveerchana>`_
 - wissaaamm, `wissaaamm@github <https://github.com/wissaaamm>`_
+- Khushal Dangar, `khushalx@github <https://github.com/khushalx>`_
