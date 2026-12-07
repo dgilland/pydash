@@ -420,7 +420,7 @@ JS_RE_LATIN1 = JSRegExp(RS_LATIN1)
 JS_RE_COMBO_MARKS = JSRegExp(f"/{RS_COMBO}/g")
 RE_HAS_UNICODE_WORD = re.compile(RS_HAS_UNICODE_WORD)
 RE_APOS = re.compile(RS_APOS)
-RE_HTML_TAGS = re.compile(r"<\/?[^>]+>")
+RE_HTML_TAGS = re.compile(r"<!--[\s\S]*?-->|<\/?[^>]+>")
 
 
 def camel_case(text: t.Any) -> str:
