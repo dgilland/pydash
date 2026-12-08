@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Return ``False`` from ``includes`` when the target is not a string and the collection is a string, instead of raising ``TypeError``.
 - Drop the minus sign from ``number_format`` when a negative number rounds to zero, so ``number_format(-0.4)`` returns ``'0'`` instead of ``'-0'``.
 - Remove a whole HTML comment in ``strip_tags``. A comment with a ``>`` or a tag in it left its text and ``-->`` behind.
 - Avoid copying the bounded prefix of a plain string in ``ends_with``.
