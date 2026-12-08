@@ -1049,8 +1049,10 @@ def number_format(
         # Strip the sign so it isn't counted as a digit when grouping.
         sign = ""
         if int_part.startswith("-"):
-            sign = "-"
             int_part = int_part[1:]
+            # A value that rounds to zero is not negative, so it keeps no sign.
+            if (int_part + dec_part).strip("0"):
+                sign = "-"
 
         # Group from the right without reversing the separator text.
         int_part = sign + order_separator.join(chop_right(int_part, 3))
