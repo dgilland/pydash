@@ -2042,3 +2042,42 @@ def test_empty_arrays_without_truth_values(container):
     assert _.intersection_by([1], container()) == []
     assert _.difference_with([1], container()) == [1]
     assert _.unzip_with(container()) == []
+
+
+@pytest.mark.parametrize("as_tuple", [False, True])
+def test_intersection_large_strings_preserves_left_order_and_identity(as_tuple):
+    original = "".join(["keep-", "first"])
+    equal = ("#" + original)[1:]
+    left = [original, original] + ["value-%03d" % i for i in range(80)]
+    right = [equal] + ["value-%03d" % i for i in range(20, 100)]
+    third = [equal] + ["value-%03d" % i for i in range(45, 135)]
+    assert original is not equal
+    if as_tuple:
+        left, right, third = tuple(left), tuple(right), tuple(third)
+    result = _.intersection(left, right, third)
+    assert result == [original] + ["value-%03d" % i for i in range(45, 80)]
+    assert result[0] is original
+
+
+def test_intersection_large_mixed_inputs_keep_comparator_and_equality():
+    class CaseInsensitive(str):
+        def __eq__(self, other):
+            return str(self).lower() == str(other).lower()
+
+        __hash__ = None
+
+    left = ["left-%03d" % i for i in range(64)] + [CaseInsensitive("KEY"), ["item"]]
+    right = ["right-%03d" % i for i in range(64)] + ["key", ["item"]]
+    result = _.intersection(left, right)
+    assert result == [left[-2], ["item"]]
+    assert result[0] is left[-2]
+    result = _.intersection_with(left[:-2], right[:-2], comparator=lambda a, b: a[-3:] == b[-3:])
+    assert result == left[:-2]
+
+
+@pytest.mark.parametrize("left_size,right_size", [(63, 64), (64, 63), (64, 64), (64, 128), (64, 129)])
+def test_intersection_string_threshold_boundaries(left_size, right_size):
+    left = ["value-%03d" % i for i in range(left_size)]
+    right = ["value-%03d" % i for i in range(16, 16 + right_size)]
+    assert _.intersection(left, right) == left[16:]
+    assert _.intersection(left, ["no-hit"] * right_size) == []
