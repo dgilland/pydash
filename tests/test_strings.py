@@ -1045,10 +1045,43 @@ def test_start_case(case, expected):
         ((None, None), True),
         (("", None), True),
         ((" ", None), True),
+        (("abc", "c", -1), True),
+        (("abc", "b", -1), False),
+        (("abc", "", 4), True),
+        (("abc", "", 10**100), True),
+        (("abc", "a", -(10**100)), True),
+        (("a\u2603b", "\u2603", 1), True),
     ],
 )
 def test_starts_with(case, expected):
     assert _.starts_with(*case) == expected
+
+
+def test_starts_with_index_position():
+    class Position:
+        def __index__(self):
+            return 1
+
+    assert _.starts_with("abc", "b", Position())
+
+
+def test_starts_with_preserves_string_subclass_slices():
+    class CustomText(str):
+        def __getitem__(self, key):
+            return "custom"
+
+        def startswith(self, target, *args):
+            raise AssertionError("The sliced value should handle the prefix check")
+
+    assert _.starts_with(CustomText("abc"), "cus", 1)
+
+
+def test_starts_with_does_not_truth_test_target_subclasses():
+    class Target(str):
+        def __bool__(self):
+            raise AssertionError("The prefix check should not test the target's truth value")
+
+    assert _.starts_with("abc", Target("b"), 1)
 
 
 @parametrize(
