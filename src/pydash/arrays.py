@@ -1040,11 +1040,33 @@ def intersection_with(array, *others, **kwargs):
     )
 
     for other in others:
-        array = list(iterintersection(array, other, comparator=comparator))
+        fast = _intersection_strings(array, other) if comparator is None else None
+        if fast is None:
+            fast = list(iterintersection(array, other, comparator=comparator))
+        array = fast
         if not array:
             break
 
     return uniq_with(array, comparator) if comparator is not None else array
+
+
+def _intersection_strings(array, other):
+    # Avoid building a set for small, skewed or duplicate-heavy inputs, where
+    # the normal loop can avoid touching nearly all of the right-hand values.
+    if (
+        type(array) not in (list, tuple)
+        or type(other) not in (list, tuple)
+        or len(array) < 64
+        or len(other) < 64
+        or len(other) > 2 * len(array)
+        or not all(type(item) is str for item in array)
+    ):
+        return None
+    unique = dict.fromkeys(array)
+    if 2 * len(unique) < len(array) or not all(type(item) is str for item in other):
+        return None
+    matches = set(other)
+    return [item for item in unique if item in matches]
 
 
 def intersperse(array: t.Iterable[T], separator: T2) -> t.List[t.Union[T, T2]]:
