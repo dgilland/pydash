@@ -404,6 +404,23 @@ def test_round_large_finite_float_does_not_overflow(value):
     assert _.round_(value, 200) == round(value, 200)
 
 
+@parametrize(
+    "value,precision",
+    [
+        (1e21, 2),
+        (-1e21, 2),
+        (5e20, 2),
+        (2.5e20, 2),
+        (9.971535733651209e17, 1),
+        (-8.777210034412442e17, 2),
+        (3373846273995793.5, 2),
+        (-1751167339904487.25, 6),
+    ],
+)
+def test_round_keeps_a_float_that_the_scaled_value_cannot_hold(value, precision):
+    assert _.round_(value, precision) == value
+
+
 def test_round_large_finite_floats_in_a_collection():
     values = [1e308, 2.675, -1e308]
     assert _.round_(values, 2) == [1e308, 2.68, -1e308]
