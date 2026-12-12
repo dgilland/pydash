@@ -1872,6 +1872,8 @@ def starts_with(text: t.Any, target: t.Any, position: int = 0) -> bool:
     """
     text = pyd.to_string(text)
     target = pyd.to_string(target)
+    if type(text) is str and type(target) is str and target:
+        return text.startswith(target, position)
     return text[position:].startswith(target)
 
 
