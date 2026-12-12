@@ -1466,7 +1466,9 @@ def rounder(func, x, precision, shift_exactly=False):
             func is round
             and isinstance(item, float)
             and math.isfinite(item)
-            and not math.isfinite(scaled)
+            # Past 2**53 the scaled value can't hold the digits of the number, so
+            # dividing it back changes a number that has nothing to round.
+            and (not math.isfinite(scaled) or abs(scaled) >= 2**53)
         ):
             return round(item, precision)
         return func(scaled) / factor
