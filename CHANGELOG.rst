@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Remove the entire tag in ``strip_tags`` when a quoted attribute contains ``>``.
 - Avoid copying the remaining text in positioned ``starts_with`` checks when both the text and nonempty prefix are plain strings.
 - Return ``False`` from ``includes`` when the target is not a string and the collection is a string, instead of raising ``TypeError``.
 - Drop the minus sign from ``number_format`` when a negative number rounds to zero, so ``number_format(-0.4)`` returns ``'0'`` instead of ``'-0'``.
