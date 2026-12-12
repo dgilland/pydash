@@ -308,7 +308,17 @@ def mean_by(collection, iteratee=None):
     if not length:
         return float("nan")
     try:
-        result = sum_by(collection, iteratee) / length
+        if iteratee is None:
+            result = sum_by(collection) / length
+        else:
+            values = []
+
+            def collect_results():
+                for value, _, _, _ in iteriteratee(collection, iteratee):
+                    values.append(value)
+                    yield value
+
+            result = sum(collect_results()) / length
     except OverflowError:
         if iteratee is None:
             values = [value for _, value in iterator(collection)]
@@ -318,8 +328,9 @@ def mean_by(collection, iteratee=None):
             ):
                 return statistics.mean(values)
         raise
-    if iteratee is None and isinstance(result, float) and not math.isfinite(result):
-        values = [value for _, value in iterator(collection)]
+    if isinstance(result, float) and not math.isfinite(result):
+        if iteratee is None:
+            values = [value for _, value in iterator(collection)]
         if all(
             type(value) is int or (type(value) is float and math.isfinite(value))
             for value in values

@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Recover finite ``mean_by`` results when summing finite values returned by an iteratee overflows, without evaluating the iteratee again.
 - Skip a ``None`` source in ``assign``, ``assign_with`` and ``defaults``, as ``merge`` does, instead of raising an error.
 - Return a large float unchanged from ``round_`` at a positive precision when it has nothing to round. The result was scaled by a power of ten and back, so ``round_(1e21, 2)`` returned ``9.999999999999999e+20``.
 - Remove the entire tag in ``strip_tags`` when a quoted attribute contains ``>``.
