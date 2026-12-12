@@ -231,6 +231,9 @@ def assign_with(obj, *sources, customizer=None):
         argcount = None
 
     for source in sources:
+        if source is None:
+            continue
+
         source_copy = getattr(source, "copy", None)
         source = source_copy() if callable(source_copy) else dict(source)
 
@@ -493,6 +496,9 @@ def defaults(
     .. versionadded:: 1.0.0
     """
     for source in sources:
+        if source is None:
+            continue
+
         for key, value in source.items():
             obj.setdefault(key, value)  # type: ignore
 

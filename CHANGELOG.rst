@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Skip a ``None`` source in ``assign``, ``assign_with`` and ``defaults``, as ``merge`` does, instead of raising an error.
 - Return a large float unchanged from ``round_`` at a positive precision when it has nothing to round. The result was scaled by a power of ten and back, so ``round_(1e21, 2)`` returned ``9.999999999999999e+20``.
 - Remove the entire tag in ``strip_tags`` when a quoted attribute contains ``>``.
 - Avoid copying the remaining text in positioned ``starts_with`` checks when both the text and nonempty prefix are plain strings.

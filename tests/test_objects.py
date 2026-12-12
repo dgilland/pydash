@@ -96,6 +96,11 @@ def test_assign(case, expected):
     assert _.assign(*case) == expected
 
 
+@parametrize("func", [_.assign, _.defaults])
+def test_assign_defaults_skip_none_sources(func):
+    assert func({"a": 1}, None, {"b": 2}, None) == {"a": 1, "b": 2}
+
+
 @parametrize(
     "case,expected",
     [
