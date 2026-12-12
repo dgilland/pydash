@@ -303,6 +303,13 @@ def test_group_by(case, expected):
         (([1, 2, 3], 1, 2), False),
         (({"name": "fred", "age": 40}, "fred"), True),
         (("pebbles", "eb"), True),
+        (("pebbles", 1), False),
+        (("123", 1), False),
+        (("pebbles", None), False),
+        (("pebbles", ["e"]), False),
+        (("pebbles", b"e"), False),
+        ((b"pebbles", "e"), False),
+        ((b"pebbles", 101), True),
     ],
 )
 def test_includes(case, expected):
