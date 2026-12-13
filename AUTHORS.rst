@@ -107,3 +107,4 @@ Contributors
 - anlonely, `anlonely@github <https://github.com/anlonely>`_
 - itzzdev09, `itzzdev09@github <https://github.com/itzzdev09>`_
 - Pranav Gawai, `pranavgawaii@github <https://github.com/pranavgawaii>`_
+- HuaTNA, `HuaTNA@github <https://github.com/HuaTNA>`_
