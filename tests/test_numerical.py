@@ -952,6 +952,54 @@ def test_mean_by_calls_custom_iteratee_once_per_value():
 @parametrize("factory", [list, tuple, iter, SizedIterator, lambda data: dict(enumerate(data))])
 @parametrize(
     "values,expected",
+    [([9e307, 9e307], -9e307), ([-9e307, -9e307], 9e307), ([1e308, 1e308, -1e308], -1e308 / 3)],
+)
+def test_mean_by_recovers_iteratee_sum_overflow(factory, values, expected):
+    collection = factory(values)
+    calls = []
+
+    def callback(value, key):
+        assert key == len(calls)
+        calls.append(value)
+        return -value
+
+    assert _.mean_by(collection, callback) == pytest.approx(expected)
+    assert calls == values
+
+
+@parametrize("chained", [False, True])
+def test_mean_by_recovers_property_iteratee_sum_overflow(chained):
+    values = {"first": {"score": 9e307}, "second": {"score": 9e307}}
+    result = _.chain(values).mean_by("score").value() if chained else _.mean_by(values, "score")
+    assert result == 9e307
+
+
+@parametrize("number_type", [Decimal, Fraction])
+def test_mean_by_preserves_iteratee_numeric_type(number_type):
+    result = _.mean_by([1, 2], number_type)
+    assert isinstance(result, number_type)
+    assert result == number_type(3) / 2
+
+
+def test_mean_by_stops_iteratee_after_sum_error():
+    class InvalidNumber:
+        def __radd__(self, other):
+            raise TypeError("cannot add")
+
+    calls = []
+
+    def callback(value):
+        calls.append(value)
+        return InvalidNumber()
+
+    with pytest.raises(TypeError, match="cannot add"):
+        _.mean_by([1, 2], callback)
+    assert calls == [1]
+
+
+@parametrize("factory", [list, tuple, iter, SizedIterator, lambda data: dict(enumerate(data))])
+@parametrize(
+    "values,expected",
     [
         ([1e-200, -1e-200], 1e-200),
         ([1e-160, -1e-160], 1e-160),

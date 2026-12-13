@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Recover finite ``mean_by`` results when summing finite values returned by an iteratee overflows, without evaluating the iteratee again.
 - Clarify ``scale``'s proportional formula, signed-input behavior, and input requirements. A positive ``maximum`` is not an upper bound for all-negative inputs.
 - Accept ``Decimal`` numbers in ``zscore`` instead of raising ``TypeError``.
 - Skip a ``None`` source in ``assign``, ``assign_with`` and ``defaults``, as ``merge`` does, instead of raising an error.
