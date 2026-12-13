@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Let ``join`` consume iterables without testing their truth value.
 - Recover finite ``mean_by`` results when summing finite values returned by an iteratee overflows, without evaluating the iteratee again.
 - Clarify ``scale``'s proportional formula, signed-input behavior, and input requirements. A positive ``maximum`` is not an upper bound for all-negative inputs.
 - Accept ``Decimal`` numbers in ``zscore`` instead of raising ``TypeError``.
