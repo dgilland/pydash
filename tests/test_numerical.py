@@ -442,6 +442,21 @@ def test_scale(case, expected):
 @parametrize(
     "values,maximum,expected",
     [
+        ([-1, -2], 1, [1.0, 2.0]),
+        ([-1, -2], -1, [-1.0, -2.0]),
+        ([-2, 0, 4], 2, [-1.0, 0.0, 2.0]),
+        ([-2, 0, 4], -2, [1.0, 0.0, -2.0]),
+        ([-1, -2], 0, [0.0, 0.0]),
+    ],
+)
+def test_scale_signed_proportional_contract(values, maximum, expected):
+    assert _.scale(iter(values), maximum) == expected
+    assert _.chain(values).scale(maximum).value() == expected
+
+
+@parametrize(
+    "values,maximum,expected",
+    [
         ([10**400, 2 * 10**400], 1, [0.5, 1.0]),
         ([1e308, 5e307], 1e-308, [1e-308, 5e-309]),
         ([1e-308, 5e-309], 1e308, [1e308, 5e307]),

@@ -1032,11 +1032,17 @@ def scale(array: t.Iterable[NumberT], maximum: int = 1) -> t.List[float]: ...
 
 def scale(array, maximum: NumberT = 1):
     """
-    Scale list of value to a maximum number.
+    Scale numbers proportionally so the largest input maps to `maximum`.
+
+    Each result is ``(item / max(array)) * maximum``. For finite inputs, a positive
+    input maximum and a nonnegative `maximum` preserve ordering and make `maximum`
+    an upper bound. With all-negative inputs and a positive `maximum`, the scaling
+    reverses ordering and results can exceed `maximum`. This is proportional scaling,
+    not min-max normalization or clipping.
 
     Args:
-        array: Numbers to scale.
-        maximum: Maximum scale value.
+        array: Nonempty iterable of numbers whose largest value is nonzero.
+        maximum: Value to which the largest input is scaled. Defaults to ``1``.
 
     Returns:
         Scaled numbers.
@@ -1051,6 +1057,10 @@ def scale(array, maximum: NumberT = 1):
         [1.0, 2.0, 3.0, 4.0]
         >>> scale([1, 2, 3, 4], 2)
         [0.5, 1.0, 1.5, 2.0]
+        >>> scale([-1, -2], 1)
+        [1.0, 2.0]
+        >>> scale([-2, 0, 4], 2)
+        [-1.0, 0.0, 2.0]
 
     .. versionadded:: 2.1.0
     """
