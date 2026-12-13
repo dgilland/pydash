@@ -1389,6 +1389,9 @@ def zscore(collection, iteratee=None):
     result = []
     for item in array:
         difference = item - avg
+        if isinstance(difference, decimal.Decimal):
+            # The standard deviation is a float, which a Decimal cannot be divided by.
+            difference = float(difference)
         if (
             (type(item) is int or type(item) is float)
             and type(avg) is float

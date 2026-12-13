@@ -787,6 +787,8 @@ def test_variance_preserves_precision_for_large_integer_values(case):
     [
         (([1, 2, 3],), [-1.225, 0.0, 1.225]),
         (([{"a": 1}, {"a": 2}, {"a": 3}], "a"), [-1.225, 0.0, 1.225]),
+        (([Decimal("1"), Decimal("2"), Decimal("3")],), [-1.225, 0.0, 1.225]),
+        (([{"a": Decimal("0.1")}, {"a": Decimal("0.3")}], "a"), [-1.0, 1.0]),
     ],
 )
 def test_zscore(case, expected):
