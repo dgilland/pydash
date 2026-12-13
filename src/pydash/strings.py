@@ -906,7 +906,7 @@ def join(array: t.Iterable[t.Any], separator: t.Any = "") -> str:
     .. versionchanged:: 4.0.0
         Removed alias ``implode``.
     """
-    return pyd.to_string(separator).join(pyd.map_(array or (), pyd.to_string))
+    return pyd.to_string(separator).join(pyd.map_(array, pyd.to_string))
 
 
 def kebab_case(text: t.Any) -> str:

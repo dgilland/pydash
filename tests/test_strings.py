@@ -410,6 +410,14 @@ def test_join(case, expected):
     assert _.join(*case) == expected
 
 
+def test_join_does_not_check_the_truth_value_of_the_iterable():
+    class Values(list[int]):
+        def __bool__(self):
+            raise AssertionError("join should only iterate over the values")
+
+    assert _.join(Values([0, 1]), ",") == "0,1"
+
+
 @parametrize(
     "case,expected",
     [
