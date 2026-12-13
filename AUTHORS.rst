@@ -106,3 +106,4 @@ Contributors
 - longint2, `longint2@github <https://github.com/longint2>`_
 - Mateeh Ullah, `MateehUllah@github <https://github.com/MateehUllah>`_
 - anlonely, `anlonely@github <https://github.com/anlonely>`_
+- itzzdev09, `itzzdev09@github <https://github.com/itzzdev09>`_
