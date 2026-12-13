@@ -11,7 +11,6 @@ Lead
 Contributors
 ------------
 
-- Pranav Gawai, `pranavgawaii@github <https://github.com/pranavgawaii>`_
 - Nathan Cahill, `nathancahill@github <https://github.com/nathancahill>`_
 - Klaus Sevensleeper, `k7sleeper@github <https://github.com/k7sleeper>`_
 - Bharadwaj Yarlagadda, `bharadwajyarlagadda@github <https://github.com/bharadwajyarlagadda>`_
@@ -107,3 +106,4 @@ Contributors
 - Mateeh Ullah, `MateehUllah@github <https://github.com/MateehUllah>`_
 - anlonely, `anlonely@github <https://github.com/anlonely>`_
 - itzzdev09, `itzzdev09@github <https://github.com/itzzdev09>`_
+- Pranav Gawai, `pranavgawaii@github <https://github.com/pranavgawaii>`_
