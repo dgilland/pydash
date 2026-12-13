@@ -906,6 +906,15 @@ def test_order_by_numeric_keys_explicit_and_reverse_directions():
 
 
 @parametrize(
+    "order",
+    ["ASC", "DESC", "Desc", "ascending", "descending", "anything", "", None, 0, 1],
+)
+def test_order_by_rejects_invalid_order(order):
+    with pytest.raises(ValueError, match="Invalid sort order"):
+        _.order_by([[2], [1]], [0], [order])
+
+
+@parametrize(
     "case,expected",
     [
         (([1, 2, 3], lambda item: item % 2), [[1, 3], [2]]),

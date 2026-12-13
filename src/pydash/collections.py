@@ -1178,19 +1178,19 @@ def order_by(
 ) -> t.List[T]: ...
 
 
-def order_by(collection, keys, orders=None, reverse=False):
+def order_by(collection, keys, orders=None, reverse=False):  # noqa: PLR0912
     """
     This method is like :func:`sort_by` except that it sorts by key names instead of an iteratee
     function. Keys can be sorted in descending order by prepending a ``"-"`` to the key name (e.g.
-    ``"name"`` would become ``"-name"``) or by passing a list of boolean sort options via `orders`
-    where ``True`` is ascending and ``False`` is descending.
+    ``"name"`` would become ``"-name"``) or by passing a list of boolean or string sort options via
+    `orders` where ``True`` or ``"asc"`` is ascending and ``False`` or ``"desc"`` is descending.
 
     Args:
         collection: Collection to iterate over.
         keys: List of string keys or integer keys/indexes to sort by. By default, keys will be
             sorted in ascending order. To sort a string key in descending order, prepend a
-            ``"-"`` to the key name. For example, to sort
-            the key value for ``"name"`` in descending order, use ``"-name"``.
+            ``"-"`` to the key name. For example, to sort the key value for ``"name"`` in
+            descending order, use ``"-name"``.
         orders: Iterable of sort orders to apply for each key. ``True`` or ``"asc"``
             corresponds to ascending order while ``False`` or ``"desc"`` is descending.
             Defaults to ``None``.
@@ -1198,6 +1198,9 @@ def order_by(collection, keys, orders=None, reverse=False):
 
     Returns:
         Sorted list.
+
+    Raises:
+        ValueError: If an invalid sort order is provided.
 
     Example:
 
@@ -1250,7 +1253,17 @@ def order_by(collection, keys, orders=None, reverse=False):
     if orders:
         for i, key in enumerate(keys):
             if pyd.has(orders, i):
-                order = 1 if orders[i] and orders[i] != "desc" else -1
+                order_value = orders[i]
+
+                if order_value is True or order_value == "asc":
+                    order = 1
+                elif order_value is False or order_value == "desc":
+                    order = -1
+                else:
+                    raise ValueError(
+                        f"Invalid sort order: {order_value!r}. "
+                        "Expected True, False, 'asc', or 'desc'."
+                    )
             else:
                 order = 1
 
