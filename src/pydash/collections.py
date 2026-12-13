@@ -1146,7 +1146,7 @@ def nest(collection: t.Iterable[t.Any], *properties: t.Any) -> t.Any:
 def order_by(
     collection: t.Mapping[t.Any, T2],
     keys: t.Iterable[t.Union[str, int]],
-    orders: t.Union[t.Iterable[bool], bool],
+    orders: t.Union[t.Iterable[t.Union[bool, str]], bool],
     reverse: bool = False,
 ) -> t.List[T2]: ...
 
@@ -1164,7 +1164,7 @@ def order_by(
 def order_by(
     collection: t.Iterable[T],
     keys: t.Iterable[t.Union[str, int]],
-    orders: t.Union[t.Iterable[bool], bool],
+    orders: t.Union[t.Iterable[t.Union[bool, str]], bool],
     reverse: bool = False,
 ) -> t.List[T]: ...
 
@@ -1191,8 +1191,9 @@ def order_by(collection, keys, orders=None, reverse=False):
             sorted in ascending order. To sort a string key in descending order, prepend a
             ``"-"`` to the key name. For example, to sort
             the key value for ``"name"`` in descending order, use ``"-name"``.
-        orders: Iterable of boolean sort orders to apply for each key. ``True``
-            corresponds to ascending order while ``False`` is descending. Defaults to ``None``.
+        orders: Iterable of sort orders to apply for each key. ``True`` or ``"asc"``
+            corresponds to ascending order while ``False`` or ``"desc"`` is descending.
+            Defaults to ``None``.
         reverse (bool, optional): Whether to reverse the sort. Defaults to ``False``.
 
     Returns:
@@ -1219,6 +1220,8 @@ def order_by(collection, keys, orders=None, reverse=False):
                                {'a': 1, 'b': 3}]
         >>> order_by([[3], [1], [2]], [0])
         [[1], [2], [3]]
+        >>> order_by([[3], [1], [2]], [0], ["desc"])
+        [[3], [2], [1]]
 
     .. versionadded:: 3.0.0
 
@@ -1247,7 +1250,7 @@ def order_by(collection, keys, orders=None, reverse=False):
     if orders:
         for i, key in enumerate(keys):
             if pyd.has(orders, i):
-                order = 1 if orders[i] else -1
+                order = 1 if orders[i] and orders[i] != "desc" else -1
             else:
                 order = 1
 
