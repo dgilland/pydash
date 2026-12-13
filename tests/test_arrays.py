@@ -2075,9 +2075,25 @@ def test_intersection_large_mixed_inputs_keep_comparator_and_equality():
     assert result == left[:-2]
 
 
-@pytest.mark.parametrize("left_size,right_size", [(63, 64), (64, 63), (64, 64), (64, 128), (64, 129)])
+@pytest.mark.parametrize(
+    "left_size,right_size", [(63, 64), (64, 63), (64, 64), (64, 128), (64, 129)]
+)
 def test_intersection_string_threshold_boundaries(left_size, right_size):
     left = ["value-%03d" % i for i in range(left_size)]
     right = ["value-%03d" % i for i in range(16, 16 + right_size)]
     assert _.intersection(left, right) == left[16:]
     assert _.intersection(left, ["no-hit"] * right_size) == []
+
+
+def test_intersection_duplicate_heavy_strings():
+    array = ["a"] * 64
+    other = [str(i) for i in range(64)]
+
+    assert _.intersection(array, other) == []
+
+
+def test_intersection_with_non_string_other_values():
+    array = [str(i) for i in range(64)]
+    other = [*array, 1]
+
+    assert _.intersection(array, other) == array
