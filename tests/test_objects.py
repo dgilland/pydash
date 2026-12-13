@@ -419,7 +419,7 @@ def test_deep_customizer_updates_mutable_children_inside_tuples(named):
 def test_deep_customizer_preserves_frozen_parent_attributes(customizer, expected):
     @dataclass(frozen=True)
     class Config:
-        entries: list
+        entries: list  # type: ignore
 
     source = Config([1])
 
