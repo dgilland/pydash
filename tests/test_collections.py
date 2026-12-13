@@ -851,6 +851,18 @@ def test_order_by_accepts_iterable_orders():
     assert _.order_by(items, ["a", "b"], iter([False])) == _.order_by(items, ["a", "b"], [False])
 
 
+@pytest.mark.parametrize(
+    "orders,expected",
+    [
+        (["asc", "desc"], [[1, 2], [1, 1], [2, 1]]),
+        (["desc", "asc"], [[2, 1], [1, 1], [1, 2]]),
+        (["desc", True], [[2, 1], [1, 1], [1, 2]]),
+    ],
+)
+def test_order_by_accepts_asc_and_desc(orders, expected):
+    assert _.order_by([[2, 1], [1, 1], [1, 2]], [0, 1], orders) == expected
+
+
 def test_order_by_does_not_truth_test_order_iterable():
     class Directions:
         def __init__(self, directions):
