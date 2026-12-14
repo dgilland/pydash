@@ -1503,7 +1503,8 @@ def _maybe_list_index(key):
 def _to_path_token(key) -> PathToken:
     list_index = _maybe_list_index(key)
     if list_index is not None:
-        return PathToken(list_index, default_factory=list)
+        # a negative index cannot grow a list, so a missing container is a dict, as in lodash
+        return PathToken(list_index, default_factory=list if list_index >= 0 else dict)
     return PathToken(
         unescape_path_key(key) if pyd.is_string(key) else key,
         default_factory=dict,
