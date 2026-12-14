@@ -755,8 +755,7 @@ def is_equal_with(value, other, customizer):
     if equal is not None:
         pass
     elif (
-        callable(customizer)
-        and type(value) is type(other)
+        type(value) is type(other)
         and isinstance(value, (list, dict))
         and isinstance(other, (list, dict))
         and len(value) == len(other)
@@ -772,8 +771,13 @@ def is_equal_with(value, other, customizer):
             if not equal:
                 break
     else:
-        # Use basic == comparison.
-        equal = value == other
+        # Use basic == comparison; NaN equals NaN (lodash semantics).
+        equal = value == other or (
+            isinstance(value, float)
+            and isinstance(other, float)
+            and value != value
+            and other != other
+        )
 
     return equal
 

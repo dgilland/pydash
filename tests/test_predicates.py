@@ -268,6 +268,14 @@ def test_is_equal(case, expected):
     assert _.is_equal_cmp(*case[1:])(case[0]) == expected
 
 
+def test_is_equal_nan():
+    nan = float("nan")
+    assert _.is_equal(nan, nan) is True
+    assert _.is_equal([nan], [nan]) is True
+    assert _.is_equal({"a": nan}, {"a": nan}) is True
+    assert _.is_equal([nan], [1.0]) is False
+
+
 @parametrize(
     "case,expected",
     [
