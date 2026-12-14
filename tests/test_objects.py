@@ -1632,6 +1632,13 @@ def test_set_(case, expected):
     assert _.set_(*case) == expected
 
 
+@parametrize("obj,path", [({"a": []}, "a[-1]"), ({"a": [1]}, "a[-2]")])
+def test_set_negative_index_out_of_range_of_existing_list(obj, path):
+    # an existing list keeps Python list semantics: no slot to assign, nothing to grow
+    with pytest.raises(IndexError):
+        _.set_(obj, path, 5)
+
+
 @parametrize("helper", [_.set_, _.update])
 @parametrize("parent", [None, 1])
 def test_set_helpers_replace_primitive_path_intermediates(helper, parent):
