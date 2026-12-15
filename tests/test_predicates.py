@@ -274,6 +274,18 @@ def test_is_equal_nan():
     assert _.is_equal([nan], [nan]) is True
     assert _.is_equal({"a": nan}, {"a": nan}) is True
     assert _.is_equal([nan], [1.0]) is False
+    assert _.is_equal((nan,), (nan,)) is True
+    assert _.is_equal([(nan,)], [(nan,)]) is True
+
+
+def test_is_equal_preserves_container_eq():
+    from collections import OrderedDict
+
+    # Subclasses keep their own __eq__: order still matters.
+    assert (
+        _.is_equal(OrderedDict(a=1, b=2), OrderedDict(b=2, a=1)) is False
+    )
+    assert _.is_equal(OrderedDict(a=1, b=2), OrderedDict(a=1, b=2)) is True
 
 
 @parametrize(

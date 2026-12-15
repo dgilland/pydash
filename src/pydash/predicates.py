@@ -756,14 +756,20 @@ def is_equal_with(value, other, customizer):
         pass
     elif (
         type(value) is type(other)
-        and isinstance(value, (list, dict))
-        and isinstance(other, (list, dict))
+        and (
+            # With a customizer, recurse into list/dict as before.
+            (callable(customizer) and isinstance(value, (list, dict)))
+            # Without one, recurse only into exact builtin containers so
+            # NaN members compare equal, while subclasses (e.g.
+            # OrderedDict) and other types keep their own __eq__.
+            or type(value) in (list, dict, tuple)
+        )
         and len(value) == len(other)
     ):
         equal = True
         # Walk a/b to determine equality using customizer.
         for key, val in iterator(value):
-            if isinstance(other, list) or key in other:
+            if isinstance(other, (list, tuple)) or key in other:
                 equal = is_equal_with(val, other[key], customizer)
             else:
                 equal = False
