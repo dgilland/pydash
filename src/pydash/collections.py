@@ -2106,7 +2106,7 @@ def sample_size(collection: t.Sequence[T], n: t.Union[int, None] = None) -> t.Li
 
     Args:
         collection: Collection to iterate over.
-        n: Number of random samples to return.
+        n: Number of random samples to return. Negative counts return an empty list.
 
     Returns:
         List of `n` sampled collection values.
@@ -2120,7 +2120,7 @@ def sample_size(collection: t.Sequence[T], n: t.Union[int, None] = None) -> t.Li
 
     .. versionadded:: 4.0.0
     """
-    num = min(1 if n is None else n, len(collection))
+    num = pyd.clamp(1 if n is None else n, 0, len(collection))
     return random.sample(collection, num)
 
 
