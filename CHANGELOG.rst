@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Speed up ``escape`` on plain strings by replacing each kind of HTML character in bulk.
 - Create a ``dict`` instead of raising ``IndexError`` when ``set_`` or ``update_with`` is given a negative bracket index into a missing value, such as ``set_({}, "a[-1]", 5)``.
 - Sort in descending order for a ``"desc"`` entry in the ``orders`` of ``order_by``. It was read as true, so the key was sorted in ascending order.
 - Let ``join`` consume iterables without testing their truth value.
