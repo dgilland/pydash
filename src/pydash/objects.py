@@ -1302,8 +1302,7 @@ def map_values_deep(
         # Enumerate exactly like map_values does, via iteriteratee.
         entries = [
             (key, value)
-            for _result, value, key, _src in iteriteratee(
-                container, lambda v, k=None, o=None: v)
+            for _result, value, key, _src in iteriteratee(container, lambda v, k=None, o=None: v)
         ]
         return [container, iter(entries), path]
 
