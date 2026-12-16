@@ -10,6 +10,7 @@ from collections.abc import Iterable, Mapping
 import datetime
 from itertools import islice
 import json
+import math
 import operator
 import re
 from types import BuiltinFunctionType
@@ -778,11 +779,12 @@ def is_equal_with(value, other, customizer):
                 break
     else:
         # Use basic == comparison; NaN equals NaN (lodash semantics).
+        # math.isnan() is the explicit NaN check (NaN != NaN is True).
         equal = value == other or (
             isinstance(value, float)
             and isinstance(other, float)
-            and value != value
-            and other != other
+            and math.isnan(value)
+            and math.isnan(other)
         )
 
     return equal
