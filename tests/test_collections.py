@@ -1260,7 +1260,7 @@ def test_sort_by(case, expected):
     ],
 )
 def test_to_list(case, expected):
-    assert set(_.to_list(*case)) == set(expected)
+    assert _.to_list(*case) == expected
 
 
 @parametrize("mapping_type", [dict, UserDict, MappingProxyType])
