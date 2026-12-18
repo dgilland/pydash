@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 import datetime
+import decimal
 from itertools import islice
 import json
 import math
@@ -777,15 +778,23 @@ def is_equal_with(value, other, customizer):
 
             if not equal:
                 break
+    elif (
+        isinstance(value, float)
+        and isinstance(other, float)
+        and math.isnan(value)
+        and math.isnan(other)
+    ) or (
+        isinstance(value, decimal.Decimal)
+        and isinstance(other, decimal.Decimal)
+        and value.is_nan()
+        and other.is_nan()
+    ):
+        # NaN equals NaN (lodash semantics). Only float/Decimal NaN take
+        # this path, so other types are never forced into a truth value
+        # (e.g. numpy arrays, whose == returns an array).
+        equal = True
     else:
-        # Use basic == comparison; NaN equals NaN (lodash semantics).
-        # math.isnan() is the explicit NaN check (NaN != NaN is True).
-        equal = value == other or (
-            isinstance(value, float)
-            and isinstance(other, float)
-            and math.isnan(value)
-            and math.isnan(other)
-        )
+        equal = value == other
 
     return equal
 
