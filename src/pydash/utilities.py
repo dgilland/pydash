@@ -1479,12 +1479,13 @@ def unique_id(prefix: t.Union[str, None] = None) -> str:
     # pylint: disable=global-statement
     global ID_COUNTER  # noqa: PLW0603
     ID_COUNTER += 1
+    identifier = ID_COUNTER
 
     if prefix is None:
         prefix = ""
     else:
         prefix = pyd.to_string(prefix)
-    return f"{prefix}{ID_COUNTER}"
+    return f"{prefix}{identifier}"
 
 
 #
