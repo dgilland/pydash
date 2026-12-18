@@ -630,10 +630,10 @@ def test_delay(mock_sleep, func, wait, args, kwargs, expected):  # noqa: PLR0917
 @parametrize(
     "case,arg,expected",
     [
-        ((_.is_boolean, _.is_empty), [False, True], True),
-        ((_.is_boolean, _.is_empty), [False, None], True),
-        ((_.is_string, _.is_number), ["one", 1, "two", 2], True),
-        ((_.is_string, _.is_number), [True, False, None, []], False),
+        pytest.param((_.is_boolean, _.is_empty), [False, True], True),
+        pytest.param((_.is_boolean, _.is_empty), [False, None], True),
+        pytest.param((_.is_string, _.is_number), ["one", 1, "two", 2], True),
+        pytest.param((_.is_string, _.is_number), [True, False, None, []], False),
     ],
 )
 def test_disjoin(case, arg, expected):
@@ -943,9 +943,9 @@ def test_rearg_repeated_indexes_skip_missing_arguments():
 @parametrize(
     "case,args,expected",
     [
-        (lambda *args: args, ["a", "b", "c"], ("a", "b", "c")),
-        (lambda *args: ",".join(args), ["a", "b", "c"], "a,b,c"),
-        (lambda a, b, c: f"{a} {b} {c}", [1, 2, 3], "1 2 3"),
+        pytest.param(lambda *args: args, ["a", "b", "c"], ("a", "b", "c")),
+        pytest.param(lambda *args: ",".join(args), ["a", "b", "c"], "a,b,c"),
+        pytest.param(lambda a, b, c: f"{a} {b} {c}", [1, 2, 3], "1 2 3"),
     ],
 )
 def test_spread(case, args, expected):
