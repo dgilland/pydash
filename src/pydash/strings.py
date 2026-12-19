@@ -1106,9 +1106,14 @@ def pad(text: t.Any, length: int, chars: t.Any = " ") -> str:
     if text_len >= length:
         return text
 
-    mid = (length - text_len) / 2.0
-    left_len = int(math.floor(mid))
-    right_len = int(math.ceil(mid))
+    width = length - text_len
+    if type(width) is int:
+        left_len = width // 2
+        right_len = width - left_len
+    else:
+        mid = width / 2.0
+        left_len = int(math.floor(mid))
+        right_len = int(math.ceil(mid))
     chars = pad_end("", right_len, chars)
 
     return chars[:left_len] + text + chars

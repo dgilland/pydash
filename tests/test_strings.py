@@ -590,6 +590,17 @@ def test_pad(case, expected):
     assert _.pad(*case) == expected
 
 
+@parametrize("text", ["", "abc", "é🌱"])
+@parametrize("padding", ["", None])
+def test_pad_large_integer_width_with_empty_padding(text, padding):
+    assert _.pad(text, 10**400, padding) == text
+
+
+@parametrize("case,expected", [(("abc", 5.5, "xy"), "xabcxy"), ((None, 2.5, "_"), "___")])
+def test_pad_fractional_width(case, expected):
+    assert _.pad(*case) == expected
+
+
 @parametrize(
     "case,expected",
     [
