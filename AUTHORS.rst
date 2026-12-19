@@ -110,3 +110,4 @@ Contributors
 - HuaTNA, `HuaTNA@github <https://github.com/HuaTNA>`_
 - Arav-Bhandari, `Arav-Bhandari@github <https://github.com/Arav-Bhandari>`_
 - JohnAdib, `JohnAdib@github <https://github.com/JohnAdib>`_
+- lumen482, `lumen482@github <https://github.com/lumen482>`_

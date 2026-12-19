@@ -1152,6 +1152,21 @@ def test_map_values_deep(case, expected):
     assert _.map_values_deep(*case) == expected
 
 
+def test_map_values_deep_handles_deeply_nested_objects():
+    # CWE-674 regression (#542 follow-up): the walk must not depend on the
+    # interpreter recursion limit.
+    depth = 500
+    obj = 1
+    for _level in range(depth):
+        obj = {"a": obj}
+    result = _.map_values_deep(obj, lambda value: value + 1)
+    assert result is obj
+    leaf = result
+    for _level in range(depth):
+        leaf = leaf["a"]
+    assert leaf == 2
+
+
 @parametrize("explicit_none", [False, True])
 @parametrize("obj", [{"a": [1, {"b": None, "c": False}], "d": ""}, [1, {"a": [2]}], {}, []])
 def test_map_values_deep_default_iteratee(obj, explicit_none):

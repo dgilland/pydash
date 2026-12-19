@@ -1287,17 +1287,40 @@ def map_values_deep(
         Renamed from ``deep_map_values`` to ``map_values_deep``.
     """
 
-    def map_values_with_path(obj, properties):
-        if pyd.is_object(obj):
+    # Iterative walk (#542): the recursive version's semantics (in-place
+    # `assign`, leaves mapped once with their complete path, document
+    # visit order), driven by an explicit stack of frames so deep nesting
+    # does not depend on the interpreter recursion limit. A frame is
+    # `[container, item_iterator, path]`; exhausted frames assign their
+    # collected results into the container (which the parent already
+    # references in place).
+    root_path = to_path(property_path)
+    if not pyd.is_object(obj):
+        return obj if iteratee is None else callit(iteratee, obj, root_path)
 
-            def deep_iteratee(value, key):
-                return map_values_with_path(value, [*properties, key])
+    def _frame(container, path):
+        # Enumerate exactly like map_values does, via iteriteratee.
+        entries = [
+            (key, value)
+            for _result, value, key, _src in iteriteratee(container, lambda v, k=None, o=None: v)
+        ]
+        return [container, iter(entries), path]
 
-            return assign(obj, map_values(obj, deep_iteratee))
+    stack = [_frame(obj, root_path)]
+    while stack:
+        container, pending, path = stack[-1]
+        try:
+            key, value = next(pending)
+        except StopIteration:
+            stack.pop()
+            continue
+        child_path = [*path, key]
+        if pyd.is_object(value):
+            stack.append(_frame(value, child_path))
         else:
-            return obj if iteratee is None else callit(iteratee, obj, properties)
-
-    return map_values_with_path(obj, to_path(property_path))
+            mapped = value if iteratee is None else callit(iteratee, value, child_path)
+            assign(container, {key: mapped})
+    return obj
 
 
 def apply(obj: T, func: t.Callable[[T], T2]) -> T2:
