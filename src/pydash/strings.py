@@ -421,7 +421,10 @@ JS_RE_COMBO_MARKS = JSRegExp(f"/{RS_COMBO}/g")
 RE_HAS_UNICODE_WORD = re.compile(RS_HAS_UNICODE_WORD)
 RE_APOS = re.compile(RS_APOS)
 # Match quoted attribute values as a unit so an embedded ">" cannot end the tag.
-RE_HTML_TAGS = re.compile(r"""<!--[\s\S]*?-->|<[^>"']+(?:(?:"[^"]*"|'[^']*')[^>"']*)*>""")
+# As in HTML, "<" starts a tag only before a letter, "/", "!" or "?"
+RE_HTML_TAGS = re.compile(
+    r"""<!--[\s\S]*?-->|<[a-zA-Z/!?][^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*>"""
+)
 
 
 def camel_case(text: t.Any) -> str:

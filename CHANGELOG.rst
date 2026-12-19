@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Create a ``dict`` instead of raising ``IndexError`` when ``set_`` or ``update_with`` is given a negative bracket index into a missing value, such as ``set_({}, "a[-1]", 5)``.
 - Sort in descending order for a ``"desc"`` entry in the ``orders`` of ``order_by``. It was read as true, so the key was sorted in ascending order.
 - Let ``join`` consume iterables without testing their truth value.
 - Recover finite ``mean_by`` results when summing finite values returned by an iteratee overflows, without evaluating the iteratee again.
@@ -152,6 +153,7 @@ Unreleased
 - Fix ``floor`` and ``ceil`` returning off-by-one-unit results for float inputs when ``precision`` is given, due to float error when scaling by a power of 10 (e.g. ``floor(0.29, 2)`` returned ``0.28`` and ``ceil(1.1, 2)`` returned ``1.11``).
 - Prevent access to object paths that leak module globals.
 - ``parse_int`` now defaults to base 10 instead of inferring base 16 for any hex-parseable string (e.g. ``parse_int("10")`` now returns ``10``, not ``16``). Base 16 is inferred only for strings that aren't valid decimal, such as ``"0x1f"`` or ``"ff"``. (**breaking change**)
+- Keep text such as ``a < b > c`` in ``strip_tags``. A ``<`` that is not followed by a letter, ``/``, ``!`` or ``?`` does not start a tag, but everything from it to the next ``>`` was removed.
 
 
 v8.1.0 (2026-08-29)

@@ -1623,10 +1623,20 @@ def test_rename_keys(case, expected):
         (({}, "a", tuple), {"a": tuple}),
         (({}, r"a.b\.c.d", 1), {"a": {"b.c": {"d": 1}}}),
         (({}, r"a.b\\.c", 1), {"a": {"b\\": {"c": 1}}}),
+        (({}, "a[-1]", 5), {"a": {-1: 5}}),
+        (({}, "a[-1].b", 5), {"a": {-1: {"b": 5}}}),
+        (({"a": [1, 2, 3]}, "a[-1]", 9), {"a": [1, 2, 9]}),
     ],
 )
 def test_set_(case, expected):
     assert _.set_(*case) == expected
+
+
+@parametrize("obj,path", [({"a": []}, "a[-1]"), ({"a": [1]}, "a[-2]")])
+def test_set_negative_index_out_of_range_of_existing_list(obj, path):
+    # an existing list keeps Python list semantics: no slot to assign, nothing to grow
+    with pytest.raises(IndexError):
+        _.set_(obj, path, 5)
 
 
 @parametrize("helper", [_.set_, _.update])
