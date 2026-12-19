@@ -958,6 +958,24 @@ def test_unique_id(case, expected):
     assert _.unique_id(*case) == expected
 
 
+@parametrize("prefix", ["", "id_"])
+@parametrize("nested_calls", [1, 2])
+def test_unique_id_reentrant_prefix(monkeypatch, prefix, nested_calls):
+    monkeypatch.setattr(_.utilities, "ID_COUNTER", 0)
+    nested_ids = []
+
+    class Prefix(str):
+        def __format__(self, spec):
+            nested_ids.extend(_.unique_id() for _index in range(nested_calls))
+            return str.__format__(self, spec)
+
+    outer_id = _.unique_id(Prefix(prefix))
+
+    assert outer_id == f"{prefix}1"
+    assert nested_ids == [str(index) for index in range(2, nested_calls + 2)]
+    assert _.unique_id() == str(nested_calls + 2)
+
+
 def test_cond_keyword_only_arguments():
     def matches(*, value):
         return value > 0
