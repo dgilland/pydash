@@ -144,11 +144,16 @@ def iteriteratee(obj, iteratee=None, reverse=False, *, items=None):
         cbk = pyd.iteratee(iteratee)
         argcount = getargcount(cbk, maxargs=3)
 
-    if items is None:
-        items = iterator(obj)
-
-    if reverse:
-        items = reversed(tuple(items))
+    if items is None and reverse and isinstance(obj, range):
+        # Index ranges directly so a match near the end can short-circuit.
+        # len(obj) can overflow for ranges longer than sys.maxsize.
+        last = obj.index(obj[-1]) if obj else -1
+        items = ((i, obj[i]) for i in range(last, -1, -1))
+    else:
+        if items is None:
+            items = iterator(obj)
+        if reverse:
+            items = reversed(tuple(items))
 
     for key, item in items:
         yield callit(cbk, item, key, obj, argcount=argcount), item, key, obj

@@ -773,8 +773,13 @@ def escape(text: t.Any) -> str:
         Moved function to :mod:`pydash.strings`.
     """
     text = pyd.to_string(text)
-    # NOTE: Not using html.escape because Lo-Dash escapes certain chars differently (e.g. `'` isn't
-    # escaped by html.escape() but is by Lo-Dash).
+    if type(text) is str:
+        # HTML_ESCAPES starts with '&' so later replacements never re-escape an entity.
+        for char, entity in HTML_ESCAPES.items():
+            text = text.replace(char, entity)
+        return text
+
+    # String subclasses may customize iteration.
     return "".join(HTML_ESCAPES.get(char, char) for char in text)
 
 
