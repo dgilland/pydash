@@ -11,7 +11,6 @@ Lead
 Contributors
 ------------
 
-- lumen482, `lumen482@github <https://github.com/lumen482>`_
 - Nathan Cahill, `nathancahill@github <https://github.com/nathancahill>`_
 - Klaus Sevensleeper, `k7sleeper@github <https://github.com/k7sleeper>`_
 - Bharadwaj Yarlagadda, `bharadwajyarlagadda@github <https://github.com/bharadwajyarlagadda>`_
@@ -110,3 +109,4 @@ Contributors
 - Pranav Gawai, `pranavgawaii@github <https://github.com/pranavgawaii>`_
 - HuaTNA, `HuaTNA@github <https://github.com/HuaTNA>`_
 - Arav-Bhandari, `Arav-Bhandari@github <https://github.com/Arav-Bhandari>`_
+- lumen482, `lumen482@github <https://github.com/lumen482>`_
