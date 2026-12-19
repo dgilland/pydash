@@ -380,6 +380,29 @@ def test_find_last_index(case, filter_by, expected):
     assert _.find_last_index(case, filter_by) == expected
 
 
+def test_find_last_index_range_preserves_indexes():
+    values = range(10, 0, -2)
+    seen = []
+
+    def match(value, index, collection):
+        assert collection is values
+        seen.append((value, index))
+        return value == 4
+
+    assert _.find_last_index(values, match) == 3
+    assert seen == [(2, 4), (4, 3)]
+    assert _.find_last_index(range(0), match) == -1
+
+
+def test_find_last_index_large_range(monkeypatch):
+    def unexpected_iterator(*args):
+        pytest.fail("a reverse range search should not enumerate from the start")
+
+    monkeypatch.setattr("pydash.helpers.iterator", unexpected_iterator)
+    values = range(sys.maxsize + 2)
+    assert _.find_last_index(values, lambda value: value == sys.maxsize) == sys.maxsize
+
+
 @parametrize(
     "case,expected",
     [
