@@ -1331,7 +1331,15 @@ def variance(array):
     def var(x):
         return power(x - avg, 2)
 
-    return pyd._(array).map_(var).mean().value()
+    try:
+        return pyd._(array).map_(var).mean().value()
+    except OverflowError:
+        if not all(
+            type(value) is int or (type(value) is float and math.isfinite(value)) for value in array
+        ):
+            raise
+        # A squared deviation can overflow even when its average is representable.
+        return float(statistics.pvariance(map(Fraction, array)))
 
 
 @t.overload
