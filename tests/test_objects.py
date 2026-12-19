@@ -1167,6 +1167,11 @@ def test_map_values_deep_handles_deeply_nested_objects():
     assert leaf == 2
 
 
+def test_map_values_deep_non_object():
+    assert _.map_values_deep(1) == 1
+    assert _.map_values_deep(1, lambda value, path: (value, path), "foo") == (1, ["foo"])
+
+
 @parametrize("explicit_none", [False, True])
 @parametrize("obj", [{"a": [1, {"b": None, "c": False}], "d": ""}, [1, {"a": [2]}], {}, []])
 def test_map_values_deep_default_iteratee(obj, explicit_none):

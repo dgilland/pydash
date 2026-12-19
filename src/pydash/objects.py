@@ -1295,7 +1295,7 @@ def map_values_deep(
     # collected results into the container (which the parent already
     # references in place).
     root_path = to_path(property_path)
-    if not pyd.is_object(obj):  # pragma: no cover
+    if not pyd.is_object(obj):
         return obj if iteratee is None else callit(iteratee, obj, root_path)
 
     def _frame(container, path):
