@@ -276,6 +276,18 @@ def test_escape(case, expected):
     assert _.escape(case) == expected
 
 
+def test_escape_existing_entities_and_repeated_characters():
+    assert _.escape("Ω&amp;<<&&") == "Ω&amp;amp;&lt;&lt;&amp;&amp;"
+
+
+def test_escape_preserves_string_subclass_iteration():
+    class CustomText(str):
+        def __iter__(self):
+            return iter("<&")
+
+    assert _.escape(CustomText("abc")) == "&lt;&amp;"
+
+
 @parametrize(
     "case,expected",
     [
