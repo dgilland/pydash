@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 import datetime
+import decimal
 from itertools import islice
 import json
+import math
 import operator
 import re
 from types import BuiltinFunctionType
@@ -755,24 +757,43 @@ def is_equal_with(value, other, customizer):
     if equal is not None:
         pass
     elif (
-        callable(customizer)
-        and type(value) is type(other)
-        and isinstance(value, (list, dict))
-        and isinstance(other, (list, dict))
+        type(value) is type(other)
+        and (
+            # With a customizer, recurse into list/dict as before.
+            (callable(customizer) and isinstance(value, (list, dict)))
+            # Without one, recurse only into exact builtin containers so
+            # NaN members compare equal, while subclasses (e.g.
+            # OrderedDict) and other types keep their own __eq__.
+            or type(value) in (list, dict, tuple)
+        )
         and len(value) == len(other)
     ):
         equal = True
         # Walk a/b to determine equality using customizer.
         for key, val in iterator(value):
-            if isinstance(other, list) or key in other:
+            if isinstance(other, (list, tuple)) or key in other:
                 equal = is_equal_with(val, other[key], customizer)
             else:
                 equal = False
 
             if not equal:
                 break
+    elif (
+        isinstance(value, float)
+        and isinstance(other, float)
+        and math.isnan(value)
+        and math.isnan(other)
+    ) or (
+        isinstance(value, decimal.Decimal)
+        and isinstance(other, decimal.Decimal)
+        and value.is_nan()
+        and other.is_nan()
+    ):
+        # NaN equals NaN (lodash semantics). Only float/Decimal NaN take
+        # this path, so other types are never forced into a truth value
+        # (e.g. numpy arrays, whose == returns an array).
+        equal = True
     else:
-        # Use basic == comparison.
         equal = value == other
 
     return equal

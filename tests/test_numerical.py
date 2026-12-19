@@ -782,6 +782,11 @@ def test_variance_preserves_precision_for_large_integer_values(case):
     assert _.variance(case) == 0.25
 
 
+def test_variance_with_overflowing_squared_deviation():
+    # The last squared deviation is 2.25e308, but the average fits in a float.
+    assert _.variance(iter([0.0, 0.0, 0.0, 2e154])) == pytest.approx(7.5e307)
+
+
 @parametrize(
     "case,expected",
     [

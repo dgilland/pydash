@@ -1,4 +1,4 @@
-from collections import ChainMap, UserDict, defaultdict
+from collections import ChainMap, OrderedDict, UserDict, defaultdict
 import datetime
 import decimal
 import operator
@@ -266,6 +266,44 @@ def test_is_empty(case, expected):
 def test_is_equal(case, expected):
     assert _.is_equal(*case) == expected
     assert _.is_equal_cmp(*case[1:])(case[0]) == expected
+
+
+def test_is_equal_nan():
+    nan = float("nan")
+    assert _.is_equal(nan, nan) is True
+    assert _.is_equal([nan], [nan]) is True
+    assert _.is_equal({"a": nan}, {"a": nan}) is True
+    assert _.is_equal([nan], [1.0]) is False
+    assert _.is_equal((nan,), (nan,)) is True
+    assert _.is_equal([(nan,)], [(nan,)]) is True
+
+
+def test_is_equal_preserves_container_eq():
+    # Subclasses keep their own __eq__: order still matters.
+    assert _.is_equal(OrderedDict(a=1, b=2), OrderedDict(b=2, a=1)) is False
+    assert _.is_equal(OrderedDict(a=1, b=2), OrderedDict(a=1, b=2)) is True
+
+
+def test_is_equal_decimal_nan():
+    assert _.is_equal(decimal.Decimal("NaN"), decimal.Decimal("NaN")) is True
+    assert _.is_equal([decimal.Decimal("NaN")], [decimal.Decimal("NaN")]) is True
+    assert _.is_equal(decimal.Decimal("NaN"), decimal.Decimal("1")) is False
+
+
+def test_is_equal_array_like_eq_not_forced_to_bool():
+    # Types whose __eq__ returns a non-bool (e.g. numpy arrays) must not
+    # be forced into a truth value by the NaN handling.
+    class ArrayLike:
+        __hash__ = object.__hash__
+
+        def __eq__(self, other):
+            return self
+
+        def __bool__(self):
+            raise ValueError("truth value is ambiguous")
+
+    result = _.is_equal(ArrayLike(), ArrayLike())
+    assert isinstance(result, ArrayLike)
 
 
 @parametrize(

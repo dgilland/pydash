@@ -773,8 +773,13 @@ def escape(text: t.Any) -> str:
         Moved function to :mod:`pydash.strings`.
     """
     text = pyd.to_string(text)
-    # NOTE: Not using html.escape because Lo-Dash escapes certain chars differently (e.g. `'` isn't
-    # escaped by html.escape() but is by Lo-Dash).
+    if type(text) is str:
+        # HTML_ESCAPES starts with '&' so later replacements never re-escape an entity.
+        for char, entity in HTML_ESCAPES.items():
+            text = text.replace(char, entity)
+        return text
+
+    # String subclasses may customize iteration.
     return "".join(HTML_ESCAPES.get(char, char) for char in text)
 
 
@@ -1101,9 +1106,14 @@ def pad(text: t.Any, length: int, chars: t.Any = " ") -> str:
     if text_len >= length:
         return text
 
-    mid = (length - text_len) / 2.0
-    left_len = int(math.floor(mid))
-    right_len = int(math.ceil(mid))
+    width = length - text_len
+    if type(width) is int:
+        left_len = width // 2
+        right_len = width - left_len
+    else:
+        mid = width / 2.0
+        left_len = int(math.floor(mid))
+        right_len = int(math.ceil(mid))
     chars = pad_end("", right_len, chars)
 
     return chars[:left_len] + text + chars

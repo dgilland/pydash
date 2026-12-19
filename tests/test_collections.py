@@ -1132,6 +1132,9 @@ def test_sample(case):
         (([1, 2, 3, 4, 5, 6], 2), 2),
         (([1, 2, 3, 4, 5, 6], 3), 3),
         (([1, 2, 3, 4, 5, 6], 4), 4),
+        (([1, 2, 3], -1), 0),
+        (((1, 2, 3), -2), 0),
+        (([], -1), 0),
         (([1, 2, 3], 0), 0),
         (((1, 2, 3), 0), 0),
         (([], 0), 0),
@@ -1260,7 +1263,7 @@ def test_sort_by(case, expected):
     ],
 )
 def test_to_list(case, expected):
-    assert set(_.to_list(*case)) == set(expected)
+    assert _.to_list(*case) == expected
 
 
 @parametrize("mapping_type", [dict, UserDict, MappingProxyType])

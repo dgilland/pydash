@@ -276,6 +276,18 @@ def test_escape(case, expected):
     assert _.escape(case) == expected
 
 
+def test_escape_existing_entities_and_repeated_characters():
+    assert _.escape("Ω&amp;<<&&") == "Ω&amp;amp;&lt;&lt;&amp;&amp;"
+
+
+def test_escape_preserves_string_subclass_iteration():
+    class CustomText(str):
+        def __iter__(self):
+            return iter("<&")
+
+    assert _.escape(CustomText("abc")) == "&lt;&amp;"
+
+
 @parametrize(
     "case,expected",
     [
@@ -575,6 +587,17 @@ def test_number_format_preserves_float_rounding():
     ],
 )
 def test_pad(case, expected):
+    assert _.pad(*case) == expected
+
+
+@parametrize("text", ["", "abc", "é🌱"])
+@parametrize("padding", ["", None])
+def test_pad_large_integer_width_with_empty_padding(text, padding):
+    assert _.pad(text, 10**400, padding) == text
+
+
+@parametrize("case,expected", [(("abc", 5.5, "xy"), "xabcxy"), ((None, 2.5, "_"), "___")])
+def test_pad_fractional_width(case, expected):
     assert _.pad(*case) == expected
 
 
