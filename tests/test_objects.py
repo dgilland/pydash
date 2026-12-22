@@ -1475,6 +1475,20 @@ def test_omit(case, expected):
     assert _.omit(*case) == expected
 
 
+@parametrize("container", [list, tuple, iter])
+def test_omit_nested_paths_from_sequence(container):
+    records = [
+        {"name": "Alice"},
+        {"name": "Bob"},
+        {"name": "Carol", "email": "carol@example.com"},
+    ]
+    assert _.omit(container(records), 0, "[2].email") == {
+        1: {"name": "Bob"},
+        2: {"name": "Carol"},
+    }
+    assert records[2]["email"] == "carol@example.com"
+
+
 @parametrize(
     "case,expected",
     [
