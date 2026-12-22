@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Pass the original parent object as the third argument to nested ``clone_deep_with`` customizers, consistent with ``clone_with``.
 - Avoid converting integer widths to floats in ``pad``, so an empty padding pattern still returns the input unchanged at widths larger than the float range.
 - Speed up ``escape`` on plain strings by replacing each kind of HTML character in bulk.
 - Create a ``dict`` instead of raising ``IndexError`` when ``set_`` or ``update_with`` is given a negative bracket index into a missing value, such as ``set_({}, "a[-1]", 5)``.
