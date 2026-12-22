@@ -1594,6 +1594,8 @@ def omit(obj, *properties):
     The opposite of :func:`pick`. This method creates an object composed of the property paths of
     `obj` that are not omitted.
 
+    Sequence elements are keyed by their original indices, including when omitting a nested path.
+
     Args:
         obj: Object to process.
         *properties: Property values to omit.
@@ -1684,7 +1686,7 @@ def omit_by(obj, iteratee=None):
         paths = pyd.map_(iteratee, to_path)
 
         if any(len(path) > 1 for path in paths):
-            cloned = clone_deep(obj)
+            cloned = clone_deep(obj if isinstance(obj, dict) else to_dict(obj))
         else:
             cloned = to_dict(obj)
 
