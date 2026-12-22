@@ -278,6 +278,47 @@ def test_is_equal_nan():
     assert _.is_equal([(nan,)], [(nan,)]) is True
 
 
+@parametrize("container", [list, dict, tuple])
+@parametrize("nested", [False, True])
+def test_is_equal_identical_cyclic_containers(container, nested):
+    child = []
+    value = {"child": child} if container is dict else container([child])
+    child.append(value)
+    left, right = ([value], [value]) if nested else (value, value)
+
+    assert _.is_equal(left, right) is True
+    assert _.is_equal_cmp(right)(left) is True
+    assert _.is_equal_with(left, right, None) is True
+
+
+def test_is_equal_shared_cycle_keeps_comparing_other_values():
+    cycle = []
+    cycle.append(cycle)
+
+    assert _.is_equal([cycle, 1], [cycle, 2]) is False
+    assert _.is_equal([cycle, float("nan")], [cycle, float("nan")]) is True
+
+
+@parametrize("value", [[1], {"value": 1}, (1,)])
+def test_is_equal_identical_containers_honor_nested_customizer(value):
+    def customizer(left, right):
+        return False if isinstance(left, int) else None
+
+    assert _.is_equal_with(value, value, customizer) is False
+
+
+@parametrize("container", [list, dict, tuple])
+def test_is_equal_identical_container_subclasses_keep_their_equality(container):
+    class UnequalContainer(container):
+        __hash__ = None
+
+        def __eq__(self, other):
+            return False
+
+    value = UnequalContainer()
+    assert _.is_equal(value, value) is False
+
+
 def test_is_equal_preserves_container_eq():
     # Subclasses keep their own __eq__: order still matters.
     assert _.is_equal(OrderedDict(a=1, b=2), OrderedDict(b=2, a=1)) is False

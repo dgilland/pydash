@@ -111,3 +111,4 @@ Contributors
 - Arav-Bhandari, `Arav-Bhandari@github <https://github.com/Arav-Bhandari>`_
 - JohnAdib, `JohnAdib@github <https://github.com/JohnAdib>`_
 - lumen482, `lumen482@github <https://github.com/lumen482>`_
+- Shoaib Shah, `sshnox@github <https://github.com/sshnox>`_
