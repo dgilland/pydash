@@ -1381,6 +1381,14 @@ def test_truncate_regex_boundary_preserves_lookbehind_context():
     assert _.truncate("one two three", 10, separator=re.compile(r"(?<=\w)\s+")) == "one two..."
 
 
+@parametrize(
+    "length,pattern,expected",
+    [(7, r"\s(?=\w)", "foo..."), (8, r"\w+$", "foo b...")],
+)
+def test_truncate_regex_uses_original_context(length, pattern, expected):
+    assert _.truncate("foo bar baz", length, separator=re.compile(pattern)) == expected
+
+
 @parametrize("length", [-1, 0, 1, 2, 3])
 @parametrize("separator", [None, " ", re.compile(" ")])
 def test_truncate_limit_no_longer_than_omission(length, separator):
