@@ -2277,12 +2277,13 @@ def truncate(
                 trunc_len = separator_index
     elif pyd.is_reg_exp(separator):
         if separator.match(text, text_len) is None:
-            last = None
-            for match in separator.finditer(text[:text_len]):
-                last = match
-
-            if last is not None:
-                trunc_len = last.start()
+            # Match against the original string so lookaheads and end anchors
+            # retain their meaning, even at the truncation boundary.
+            for match in separator.finditer(text):
+                if match.start() >= text_len:
+                    break
+                if match.end() <= text_len:
+                    trunc_len = match.start()
 
     return text[:trunc_len] + omission
 
