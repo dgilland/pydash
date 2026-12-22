@@ -756,6 +756,10 @@ def is_equal_with(value, other, customizer):
     # Return customizer results if anything but None.
     if equal is not None:
         pass
+    elif value is other and type(value) in (list, dict, tuple) and not callable(customizer):
+        # Builtin containers compare equal to themselves, including shared cycles.
+        # Customizers and subclasses must still get their own comparison behavior.
+        equal = True
     elif (
         type(value) is type(other)
         and (
