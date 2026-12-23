@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Return ``"/"`` from ``url`` when every path is the root, such as ``url("/", "/")``, instead of an empty string.
 - Pass the original parent object as the third argument to nested ``clone_deep_with`` customizers, consistent with ``clone_with``.
 - Compare identical builtin containers without recursing in ``is_equal``, so self-referential containers and shared cyclic children no longer raise ``RecursionError``.
 - Avoid converting integer widths to floats in ``pad``, so an empty padding pattern still returns the input unchanged at widths larger than the float range.

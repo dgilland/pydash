@@ -1563,6 +1563,20 @@ def test_url_preserves_scheme_relative_authorities(paths, expected):
 
 
 @parametrize(
+    "paths",
+    [
+        ("/", "/"),
+        ("/", "", "/"),
+        ("/", "/", "/"),
+        ("/", ["/"]),
+    ],
+)
+def test_url_joins_root_paths_to_root(paths):
+    assert _.url(*paths) == "/"
+    assert _.url(*paths, a=1) == "/?a=1"
+
+
+@parametrize(
     "case,expected",
     [  # noqa
         ("hello world!", ["hello", "world"]),  # noqa
