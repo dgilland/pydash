@@ -2724,7 +2724,7 @@ def _customize_clone(value, result, customizer, *, is_deep, memo, seen):
     seen.add(id(value))
 
     for key, subvalue in iterator(value):
-        val = customizer(subvalue, key, subvalue if is_deep else value)
+        val = customizer(subvalue, key, value)
         if is_deep and val is None:
             val = memo.get(id(subvalue), subvalue)
             _customize_clone(subvalue, val, customizer, is_deep=is_deep, memo=memo, seen=seen)

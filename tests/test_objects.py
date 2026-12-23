@@ -364,6 +364,35 @@ def test_clone_deep_with(case, iteratee, expected):
     assert result == expected
 
 
+def test_deep_customizer_receives_original_mapping():
+    invoice = {"amount": 5, "multiplier": 2}
+    source = {"invoice": invoice}
+
+    def customizer(value, key, obj):
+        if key == "amount":
+            assert obj is invoice
+            return value * obj["multiplier"]
+        return None
+
+    result = _.clone_deep_with(source, customizer)
+    assert result == {"invoice": {"amount": 10, "multiplier": 2}}
+    assert source == {"invoice": {"amount": 5, "multiplier": 2}}
+
+
+def test_deep_customizer_receives_original_list():
+    numbers = [5, 2]
+    source = {"numbers": numbers}
+
+    def customizer(value, key, obj):
+        if key == 0:
+            assert obj is numbers
+            return value * obj[1]
+        return None
+
+    assert _.clone_deep_with(source, customizer) == {"numbers": [10, 2]}
+    assert source == {"numbers": [5, 2]}
+
+
 def multiply_numbers(value, *_):
     return value * 10 if isinstance(value, int) else None
 
