@@ -112,3 +112,4 @@ Contributors
 - JohnAdib, `JohnAdib@github <https://github.com/JohnAdib>`_
 - lumen482, `lumen482@github <https://github.com/lumen482>`_
 - Shoaib Shah, `sshnox@github <https://github.com/sshnox>`_
+- baimocn, `baimocn@github <https://github.com/baimocn>`_
