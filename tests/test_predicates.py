@@ -36,7 +36,25 @@ def test_is_match_with_missing_values_remain_nonmatches(value, source):
 
 @parametrize(
     "value,other,expected",
-    [("a", "a", True), (None, None, True), (None, "", False), (1, str(1), False)],
+    [
+        ("a", "a", True),
+        (None, None, True),
+        (None, "", False),
+        (1, str(1), False),
+        # Equal primitives constructed at runtime are distinct objects, so
+        # identity alone must not decide the result.
+        (int("1000"), int("1000"), True),
+        (float("1.5"), float("1.5"), True),
+        ("".join(["ab", "cd"]), "abcd", True),
+        (b"".join([b"a", b"b"]), b"ab", True),
+        (float("nan"), float("nan"), True),
+        (0.0, -0.0, True),
+        # Strictness is preserved across types, and containers still
+        # compare by identity rather than by value.
+        (1, True, False),
+        (1, 1.0, False),
+        ([1], [1], False),
+    ],
 )
 def test_eq(value, other, expected):
     assert _.eq(value, other) == expected
