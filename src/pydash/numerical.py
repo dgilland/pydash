@@ -1459,6 +1459,11 @@ def rounder(func, x, precision, shift_exactly=False):
     factor = pow(10, precision)
 
     def rounder_func(item):
+        if isinstance(item, int) and isinstance(precision, int) and precision < 0:
+            # The float 10**precision is inexact, so round with integer arithmetic.
+            scale = 10**-precision
+            return float(func(Fraction(item, scale)) * scale)
+
         if isinstance(item, decimal.Decimal) and isinstance(precision, int):
             exact = item if item.is_finite() else None
             if exact is None and precision < 0:
@@ -1490,9 +1495,10 @@ def rounder(func, x, precision, shift_exactly=False):
             and isinstance(item, float)
             and math.isfinite(item)
             and isinstance(precision, int)
-            and (factor == 0 or precision > sys.float_info.max_10_exp)
+            and (precision < 0 or precision > sys.float_info.max_10_exp)
         ):
-            return round(item, precision)
+            # Adding 0.0 turns -0.0 into 0.0, as the scaled path below returns it.
+            return round(item, precision) + 0.0
         scaled = item * factor
         if (
             func is round

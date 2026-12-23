@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Return exact multiples from ``ceil``, ``floor`` and ``round_`` for integers at a negative precision, and from ``round_`` for floats. ``ceil(600000, -5)`` returned ``700000.0`` and ``floor(10**11, -11)`` returned ``0.0``.
 - Pass the original parent object as the third argument to nested ``clone_deep_with`` customizers, consistent with ``clone_with``.
 - Compare identical builtin containers without recursing in ``is_equal``, so self-referential containers and shared cyclic children no longer raise ``RecursionError``.
 - Avoid converting integer widths to floats in ``pad``, so an empty padding pattern still returns the input unchanged at widths larger than the float range.
