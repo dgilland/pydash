@@ -2102,11 +2102,15 @@ def sample(collection: t.Sequence[T]) -> T:
 
 def sample_size(collection: t.Sequence[T], n: t.Union[int, None] = None) -> t.List[T]:
     """
-    Retrieves list of `n` random elements from a collection.
+    Retrieves list of `n` random elements from a collection without replacement.
+
+    Positions are sampled without replacement; equal values at different positions may
+    both appear in the result. Counts larger than the collection size are clamped.
 
     Args:
         collection: Collection to iterate over.
-        n: Number of random samples to return. Negative counts return an empty list.
+        n: Number of random samples to return. Defaults to ``1`` when omitted or ``None``.
+            Zero and negative counts return an empty list.
 
     Returns:
         List of `n` sampled collection values.
@@ -2117,6 +2121,12 @@ def sample_size(collection: t.Sequence[T], n: t.Union[int, None] = None) -> t.Li
         >>> results = sample_size(items, 2)
         >>> assert len(results) == 2
         >>> assert set(items).intersection(results) == set(results)
+        >>> sample_size(items, 0)
+        []
+        >>> sorted(sample_size([1, 2, 3], 10))
+        [1, 2, 3]
+        >>> sample_size(['a', 'a'], 2)
+        ['a', 'a']
 
     .. versionadded:: 4.0.0
     """
