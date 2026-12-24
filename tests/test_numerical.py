@@ -116,6 +116,27 @@ def test_rounding_decimal_at_negative_precision(function, expected):
 
 
 @parametrize("function", [_.ceil, _.floor, _.round_])
+@parametrize("exponent", list(range(1, 16)))
+@parametrize("multiplier", [1, 2, 6, 17])
+def test_rounding_exact_multiple_at_negative_precision(function, exponent, multiplier):
+    """A number that is already an exact multiple is returned unchanged."""
+    value = multiplier * 10**exponent
+
+    assert function(value, -exponent) == float(value)
+    assert function(float(value), -exponent) == float(value)
+    assert function(-value, -exponent) == -float(value)
+
+
+@parametrize(
+    "function,expected",
+    [(_.ceil, 700000.0), (_.floor, 600000.0), (_.round_, 600000.0)],
+)
+def test_rounding_between_multiples_at_negative_precision(function, expected):
+    assert function(650000, -5) == expected
+    assert function(650000.0, -5) == expected
+
+
+@parametrize("function", [_.ceil, _.floor, _.round_])
 @parametrize(
     "value,exception", [(Decimal("Infinity"), OverflowError), (Decimal("NaN"), ValueError)]
 )

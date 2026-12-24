@@ -1457,6 +1457,10 @@ def call_math_operator(value1, value2, op, default):
 
 def rounder(func, x, precision, shift_exactly=False):
     factor = pow(10, precision)
+    # A power of ten with a negative exponent is not exact as a float
+    # (10**-5 is 1.0000000000000001e-05), while the matching positive power is,
+    # up to 10**22. Divide by that one instead of multiplying by its reciprocal.
+    divisor = pow(10, -precision) if isinstance(precision, int) and -22 <= precision < 0 else None
 
     def rounder_func(item):
         if isinstance(item, decimal.Decimal) and isinstance(precision, int):
@@ -1493,6 +1497,8 @@ def rounder(func, x, precision, shift_exactly=False):
             and (factor == 0 or precision > sys.float_info.max_10_exp)
         ):
             return round(item, precision)
+        if divisor is not None:
+            return float(func(item / divisor) * divisor)
         scaled = item * factor
         if (
             func is round
