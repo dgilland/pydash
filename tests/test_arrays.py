@@ -564,6 +564,8 @@ def test_interleave(case, expected):
         (([1, 2, 3],), [1, 2, 3]),
         (([], [101, 2, 1, 10], [2, 1]), []),
         (([],), []),
+        ((["a", "b", "c"], "bcd"), ["b", "c"]),
+        ((["a", "b", "c"], {"b": 1, "d": 2}), ["b"]),
     ],
 )
 def test_intersection(case, expected):
