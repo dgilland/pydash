@@ -490,59 +490,66 @@ def test_curry_right(case, arglist, expected):
         assert ret == expected
 
 
-def test_debounce():
+def test_debounce(throttle_clock):
+    advance, _timers = throttle_clock
     calls = []
 
     def func(*args):
         calls.append(args)
         return args
 
-    wait = 15
-    debounced = _.debounce(func, wait)
+    debounced = _.debounce(func, 15)
 
     # First call is deferred; subsequent calls reset the wait.
     assert debounced(1) is None
-    time.sleep(0.01)
+    advance(10)
     assert debounced(2) is None
+    advance(14)
     assert calls == []
 
-    time.sleep((wait + 15) / 1000.0)
+    advance(1)
     assert calls == [(2,)]
     assert debounced.last_result == (2,)
 
     # After a quiet period, a new call is deferred again and returns the last result.
-    result = debounced(3)
-    assert result == (2,)
+    advance(100)
+    assert debounced(3) == (2,)
     assert calls == [(2,)]
 
-    time.sleep((wait + 15) / 1000.0)
+    advance(15)
     assert calls == [(2,), (3,)]
 
 
-def test_debounce_max_wait():
+def test_debounce_max_wait(throttle_clock):
+    advance, _timers = throttle_clock
     calls = []
 
     def func():
-        now = _.now()
-        calls.append(now)
-        return now
-
-    wait = 15
-    max_wait = 30
-    debounced = _.debounce(func, wait, max_wait=max_wait)
+        calls.append(_.now())
 
     start = _.now()
-    assert debounced() is None
-    assert calls == []
+    debounced = _.debounce(func, 15, max_wait=30)
 
     # Keep invoking so `wait` never elapses; `max_wait` should still fire.
-    deadline = start + max_wait + 10
-    while _.now() < deadline:
+    for _x in range(3):
         debounced()
-        time.sleep(0.01)
+        assert calls == []
+        advance(10)
 
-    assert len(calls) >= 1
-    assert calls[0] - start >= max_wait - 10
+    assert calls == [start + 30]
+
+
+def test_debounce_real_timer():
+    finished = threading.Event()
+
+    def func(value):
+        if value == "last":
+            finished.set()
+
+    debounced = _.debounce(func, 10)
+    assert debounced("first") is None
+    debounced("last")
+    assert finished.wait(1), "the last call in the burst was dropped"
 
 
 @parametrize("first_path", ["timer", "max_wait"])
