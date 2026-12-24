@@ -15,6 +15,7 @@ Unreleased
 - Let ``join`` consume iterables without testing their truth value.
 - Recover finite ``mean_by`` results when summing finite values returned by an iteratee overflows, without evaluating the iteratee again.
 - Clarify ``scale``'s proportional formula, signed-input behavior, and input requirements. A positive ``maximum`` is not an upper bound for all-negative inputs.
+- Compare two sets by their elements in ``is_match`` and ``is_match_with``, including when filtering collections with object predicates. A nonempty set never matched, not even an equal one.
 - Accept ``Decimal`` numbers in ``zscore`` instead of raising ``TypeError``.
 - Skip a ``None`` source in ``assign``, ``assign_with`` and ``defaults``, as ``merge`` does, instead of raising an error.
 - Return a large float unchanged from ``round_`` at a positive precision when it has nothing to round. The result was scaled by a power of ten and back, so ``round_(1e21, 2)`` returned ``9.999999999999999e+20``.
