@@ -7,6 +7,8 @@ Unreleased
 ----------
 
 - Return ``False`` from ``includes`` for incompatible targets and out-of-range byte values in ``bytes`` and ``bytearray``.
+- Compare equal primitives by value in ``eq`` instead of by identity alone, so runtime-built values such as ``int("1000")`` and ``float("nan")`` compare equal to themselves. Containers still compare by identity and cross-type comparisons such as ``eq(1, True)`` remain ``False``.
+- Treat ``None`` as ``0`` in ``add``, as ``subtract``, ``multiply`` and ``divide`` already treat it as their identity default, instead of raising ``TypeError``. Numeric strings are converted to numbers instead of being concatenated.
 - Pass the original parent object as the third argument to nested ``clone_deep_with`` customizers, consistent with ``clone_with``.
 - Compare identical builtin containers without recursing in ``is_equal``, so self-referential containers and shared cyclic children no longer raise ``RecursionError``.
 - Avoid converting integer widths to floats in ``pad``, so an empty padding pattern still returns the input unchanged at widths larger than the float range.
