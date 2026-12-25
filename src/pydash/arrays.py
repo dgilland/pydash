@@ -2449,8 +2449,13 @@ def unshift(array: t.List[T], *items: T2) -> t.List[t.Union[T, T2]]:
 
     .. versionadded:: 2.2.0
     """
-    for item in reverse(items):
-        array.insert(0, item)  # type: ignore
+    if type(array) is list:
+        # Shift the existing elements only once, regardless of the number of items.
+        array[:0] = items  # type: ignore
+    else:
+        # Preserve custom insert behavior on list subclasses.
+        for item in reverse(items):
+            array.insert(0, item)  # type: ignore
 
     return array  # type: ignore
 
