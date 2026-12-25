@@ -1414,8 +1414,18 @@ def test_union_with(case, expected):
     ],
 )
 def test_unshift(case, expected):
-    assert _.unshift(*case) == expected
+    assert _.unshift(*case) is case[0]
     assert case[0] == expected
+
+
+def test_unshift_preserves_custom_insert():
+    class UpperList(list[str]):
+        def insert(self, index, item):
+            super().insert(index, item.upper())
+
+    values = UpperList(["C"])
+    assert _.unshift(values, "a", "b") is values
+    assert values == ["A", "B", "C"]
 
 
 @parametrize(
