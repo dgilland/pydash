@@ -14,7 +14,7 @@ Unreleased
 - Pass the original parent object as the third argument to nested ``clone_deep_with`` customizers, consistent with ``clone_with``.
 - Compare identical builtin containers without recursing in ``is_equal``, so self-referential containers and shared cyclic children no longer raise ``RecursionError``.
 - Avoid converting integer widths to floats in ``pad``, so an empty padding pattern still returns the input unchanged at widths larger than the float range.
-- Group and index the values of a mapping in ``group_by``, ``key_by`` and ``nest``, as other collection functions such as ``count_by`` do. They iterated over its keys.
+- Group and index the values of a mapping in ``group_by``, ``key_by`` and ``nest``, as other collection functions such as ``count_by`` do. They iterated over its keys. (**breaking change**)
 - Speed up ``escape`` on plain strings by replacing each kind of HTML character in bulk.
 - Create a ``dict`` instead of raising ``IndexError`` when ``set_`` or ``update_with`` is given a negative bracket index into a missing value, such as ``set_({}, "a[-1]", 5)``.
 - Sort in descending order for a ``"desc"`` entry in the ``orders`` of ``order_by``. It was read as true, so the key was sorted in ascending order.
