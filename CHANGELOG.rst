@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Treat ``None`` as ``0`` in ``add``, as ``subtract``, ``multiply`` and ``divide`` already treat it as their identity default, instead of raising ``TypeError``. Numeric strings are converted to numbers instead of being concatenated.
 - Pass the original parent object as the third argument to nested ``clone_deep_with`` customizers, consistent with ``clone_with``.
 - Compare identical builtin containers without recursing in ``is_equal``, so self-referential containers and shared cyclic children no longer raise ``RecursionError``.
 - Avoid converting integer widths to floats in ``pad``, so an empty padding pattern still returns the input unchanged at widths larger than the float range.
