@@ -1691,11 +1691,27 @@ def omit_by(obj, iteratee=None):
         else:
             cloned = to_dict(obj)
 
-        def _unset(obj, path):
-            pyd.unset(obj, path)
-            return obj
+        # Remove list items last and together, so that every path refers to the original indexes
+        # instead of the ones left after an earlier path shifted the list.
+        list_items = {}
 
-        ret = pyd.reduce_(paths, _unset, cloned)
+        for path in paths:
+            tokens = to_path_tokens(path)
+            parent = _unset_parent(cloned, tokens)
+
+            if isinstance(parent, list):
+                try:
+                    index = int(tokens[-1].key)
+                except (TypeError, ValueError, OverflowError):
+                    continue
+                list_items.setdefault(id(parent), (parent, []))[1].append(index)
+            else:
+                pyd.unset(cloned, path)
+
+        for items, indexes in list_items.values():
+            pyd.pull_at(items, *indexes)
+
+        ret = cloned
     else:
         argcount = getargcount(iteratee, maxargs=2)
 
@@ -2617,23 +2633,7 @@ def unset(obj: t.Union[t.List[t.Any], t.Dict[t.Any, t.Any]], path: PathT) -> boo
         return False
 
     last_key = tokens[-1].key
-    target = obj
-
-    for token in pyd.initial(tokens):
-        key = token.key
-
-        try:
-            try:
-                target = target[key]
-            except TypeError:
-                target = target[int(key)]
-        except Exception:
-            # Allow different types reassignment
-            target = UNSET  # type: ignore
-
-        if target is UNSET:
-            break
-
+    target = _unset_parent(obj, tokens)
     did_unset = False
 
     if target is not UNSET:
@@ -2696,6 +2696,24 @@ def values(obj):
 #
 # Utility methods not a part of the main API
 #
+
+
+def _unset_parent(obj, tokens):
+    """Return the object in `obj` that holds the last key of `tokens` or ``UNSET`` if missing."""
+    target = obj
+
+    for token in pyd.initial(tokens):
+        key = token.key
+
+        try:
+            try:
+                target = target[key]
+            except TypeError:
+                target = target[int(key)]
+        except Exception:
+            return UNSET
+
+    return target
 
 
 def base_clone(value, is_deep=False, customizer=None, key=None):

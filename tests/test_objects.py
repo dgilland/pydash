@@ -1521,6 +1521,28 @@ def test_omit_nested_paths_from_sequence(container):
 @parametrize(
     "case,expected",
     [
+        (({"a": [1, 2, 3]}, "a[0]", "a[1]"), {"a": [3]}),
+        (({"a": [1, 2, 3]}, "a[1]", "a[0]"), {"a": [3]}),
+        (({"a": [1, 2, 3]}, "a.0", ["a[1]"]), {"a": [3]}),
+        (({"a": [1, 2, 3]}, "a[0]", "a[0]"), {"a": [2, 3]}),
+        (({"a": [1, 2, 3]}, "a[-1]", "a[-2]"), {"a": [1]}),
+        (({"a": [1, 2, 3]}, "a[-1]", "a[2]"), {"a": [1, 2]}),
+        (({"a": [1, 2, 3]}, "a[0]", "a[3]", "a[-4]", "a.b"), {"a": [2, 3]}),
+        (({"a": [{"b": 1}, {"b": 2, "c": 3}]}, "a[0]", "a[1].b"), {"a": [{"c": 3}]}),
+        (({"a": [[1, 2], [3, 4]]}, "a[0]", "a[1][0]", "a[1][1]"), {"a": [[]]}),
+        (([[1, 2, 3], 4], "[0][0]", "[0][1]", 1), {0: [3]}),
+    ],
+)
+def test_omit_multiple_paths_from_nested_list(case, expected):
+    original = deepcopy(case[0])
+    assert _.omit(*case) == expected
+    assert _.omit_by(case[0], _.flatten(case[1:])) == expected
+    assert case[0] == original
+
+
+@parametrize(
+    "case,expected",
+    [
         (({"a": 1, "b": 2, "c": 3}, ["a", "b"]), {"c": 3}),
         (({"a": 1, "b": 2, "c": 3}, lambda value, key: key == "a"), {"b": 2, "c": 3}),
         (([1, 2, 3],), {0: 1, 1: 2, 2: 3}),
