@@ -8,7 +8,6 @@ Unreleased
 
 - Return exact multiples from ``ceil``, ``floor`` and ``round_`` for integers at a negative precision, and from ``round_`` for floats. ``ceil(600000, -5)`` returned ``700000.0`` and ``floor(10**11, -11)`` returned ``0.0``.
 - Preserve the case of path segments that contain a colon in ``url``, so ``url("/wiki", "Category:Physics")`` no longer returns ``"/wiki/category:Physics"``.
-- Return ``"/"`` from ``url`` when every path is the root, such as ``url("/", "/")``, instead of an empty string.
 - Return ``False`` from ``includes`` for incompatible targets and out-of-range byte values in ``bytes`` and ``bytearray``.
 - Compare equal primitives by value in ``eq`` instead of by identity alone, so runtime-built values such as ``int("1000")`` and ``float("nan")`` compare equal to themselves. Containers still compare by identity and cross-type comparisons such as ``eq(1, True)`` remain ``False``.
 - Treat ``None`` as ``0`` in ``add``, as ``subtract``, ``multiply`` and ``divide`` already treat it as their identity default, instead of raising ``TypeError``. Numeric strings are converted to numbers instead of being concatenated.
@@ -44,6 +43,7 @@ Unreleased
 - Convert all mapping values to a list in ``to_list``, consistently with plain dictionaries.
 - Keep existing lazy chains independent when a saved chain method is called again.
 - Accept iterable values in the ``zip_object`` type signature and sequence values in ``zip_object_deep``, including their chaining signatures.
+- Return ``"/"`` from ``url`` when every path is the root, such as ``url("/", "/")``, instead of an empty string.
 - Preserve finite ``zscore`` results when subtracting the mean overflows.
 - Round finite floats at extreme precision without scale overflow or division by zero.
 - Recover finite ``scale`` results when the intermediate ratio overflows or underflows.

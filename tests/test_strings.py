@@ -1477,6 +1477,20 @@ def test_upper_first(case, expected):
 
 
 @parametrize(
+    "paths",
+    [
+        ("/", "/"),
+        ("/", "", "/"),
+        ("/", "/", "/"),
+        ("/", ["/"]),
+    ],
+)
+def test_url_joins_root_paths_to_root(paths):
+    assert _.url(*paths) == "/"
+    assert _.url(*paths, a=1) == "/?a=1"
+
+
+@parametrize(
     "case,expected",
     [
         ({"args": [""], "kwargs": {}}, ""),
@@ -1560,20 +1574,6 @@ def test_url_preserves_scheme_relative_authorities(paths, expected):
     result = _.url(*paths, version="1")
     assert result == expected + "?version=1"
     assert urlsplit(result).netloc == urlsplit(expected).netloc
-
-
-@parametrize(
-    "paths",
-    [
-        ("/", "/"),
-        ("/", "", "/"),
-        ("/", "/", "/"),
-        ("/", ["/"]),
-    ],
-)
-def test_url_joins_root_paths_to_root(paths):
-    assert _.url(*paths) == "/"
-    assert _.url(*paths, a=1) == "/?a=1"
 
 
 @parametrize(
