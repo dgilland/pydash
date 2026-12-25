@@ -310,6 +310,12 @@ def test_group_by(case, expected):
         (("pebbles", b"e"), False),
         ((b"pebbles", "e"), False),
         ((b"pebbles", 101), True),
+        ((b"pebbles", None), False),
+        ((bytearray(b"pebbles"), [101]), False),
+        ((b"pebbles", 256), False),
+        ((bytearray(b"pebbles"), -1), False),
+        ((bytearray(b"pebbles"), memoryview(b"eb"), 1), True),
+        ((b"pebbles", b"eb", 2), False),
     ],
 )
 def test_includes(case, expected):
