@@ -860,6 +860,47 @@ def test_is_match_empty_iterator_source(obj):
     assert _.is_match(obj, iter([]))
 
 
+@parametrize(
+    "case,expected",
+    [
+        (({1, 2}, {1, 2}), True),
+        (({1, 2, 3}, {3, 1}), True),
+        (({1}, {1, 3}), False),
+        (({1}, set()), True),
+        ((frozenset([1, 2]), {2}), True),
+        (({"a": 1, "b": 2}.keys(), {"b"}), True),
+        (({"tags": {"x", "y"}}, {"tags": {"y"}}), True),
+        (({"tags": {"x", "y"}}, {"tags": {"z"}}), False),
+        (([{"tags": {"x"}}], [{"tags": {"x"}}]), True),
+        (({"tags": None}, {"tags": {"x"}}), False),
+    ],
+)
+def test_is_match_compares_sets_by_their_elements(case, expected):
+    assert _.is_match(*case) is expected
+
+
+def test_filter_by_set_property():
+    records = [{"id": 1, "roles": {"admin", "dev"}}, {"id": 2, "roles": {"dev"}}]
+    assert _.filter_(records, {"roles": {"admin"}}) == [records[0]]
+
+
+@parametrize(
+    "obj,source,expected",
+    [
+        ({"tags": {"Red", "Blue"}}, {"tags": {"blue"}}, True),
+        ({"tags": {"Red", "Blue"}}, {"tags": {"blue", "RED"}}, True),
+        ({"tags": {"Red", "Blue"}}, {"tags": {"blue", "green"}}, False),
+        ({"tags": {"Red", 1}}, {"tags": {"red", 1}}, True),
+    ],
+)
+def test_is_match_with_calls_customizer_for_set_elements(obj, source, expected):
+    def ignore_case(obj_value, src_value):
+        both_strings = _.is_string(obj_value) and _.is_string(src_value)
+        return obj_value.lower() == src_value.lower() if both_strings else None
+
+    assert _.is_match_with(obj, source, ignore_case) is expected
+
+
 def test_is_match_does_not_truth_test_iterable_sources():
     class Source(list):
         def __bool__(self):
