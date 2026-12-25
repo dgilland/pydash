@@ -16,6 +16,18 @@ parametrize = pytest.mark.parametrize
     "case,expected",
     [
         ((5, 3), 8),
+        # None is replaced by the identity default, as in subtract,
+        # multiply and divide, instead of raising TypeError.
+        ((None, 1), 1),
+        ((1, None), 1),
+        ((None, None), 0),
+        # Numeric strings are converted, as in the other math operators,
+        # instead of being concatenated.
+        (("10", "5"), 15.0),
+        (("10", 5), 15.0),
+        # Non-numeric operands keep their native addition behavior.
+        (([1], [2]), [1, 2]),
+        (("a", "b"), "ab"),
     ],
 )
 def test_add(case, expected):
@@ -113,6 +125,30 @@ def test_rounding_decimal_at_negative_precision(function, expected):
             assert isinstance(result, float)
             assert result == rounded
         assert function([*values, 20000], -2) == [*expected, 20000.0]
+
+
+@parametrize(
+    "function,value,precision,expected",
+    [
+        (_.ceil, 600000, -5, 600000),
+        (_.ceil, 600001, -5, 700000),
+        (_.ceil, -600000, -5, -600000),
+        (_.ceil, [600000, 600001], -5, [600000, 700000]),
+        (_.floor, 10**11, -11, 10**11),
+        (_.floor, 2 * 10**11, -11, 2 * 10**11),
+        (_.floor, 699999, -5, 600000),
+        (_.floor, -(10**11), -11, -(10**11)),
+        (_.round_, 100000, -5, 100000),
+        (_.round_, -100000, -5, -100000),
+        (_.round_, 100000.0, -5, 100000),
+        (_.round_, 250000, -5, 200000),
+    ],
+)
+def test_rounding_at_negative_precision(function, value, precision, expected):
+    result = function(value, precision)
+    assert result == expected
+    items = result if isinstance(value, list) else [result]
+    assert all(isinstance(item, float) for item in items)
 
 
 @parametrize("function", [_.ceil, _.floor, _.round_])

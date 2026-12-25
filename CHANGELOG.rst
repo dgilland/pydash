@@ -6,6 +6,11 @@ Changelog
 Unreleased
 ----------
 
+- Return exact multiples from ``ceil``, ``floor`` and ``round_`` for integers at a negative precision, and from ``round_`` for floats. ``ceil(600000, -5)`` returned ``700000.0`` and ``floor(10**11, -11)`` returned ``0.0``.
+- Preserve the case of path segments that contain a colon in ``url``, so ``url("/wiki", "Category:Physics")`` no longer returns ``"/wiki/category:Physics"``.
+- Return ``False`` from ``includes`` for incompatible targets and out-of-range byte values in ``bytes`` and ``bytearray``.
+- Compare equal primitives by value in ``eq`` instead of by identity alone, so runtime-built values such as ``int("1000")`` and ``float("nan")`` compare equal to themselves. Containers still compare by identity and cross-type comparisons such as ``eq(1, True)`` remain ``False``.
+- Treat ``None`` as ``0`` in ``add``, as ``subtract``, ``multiply`` and ``divide`` already treat it as their identity default, instead of raising ``TypeError``. Numeric strings are converted to numbers instead of being concatenated.
 - Pass the original parent object as the third argument to nested ``clone_deep_with`` customizers, consistent with ``clone_with``.
 - Compare identical builtin containers without recursing in ``is_equal``, so self-referential containers and shared cyclic children no longer raise ``RecursionError``.
 - Avoid converting integer widths to floats in ``pad``, so an empty padding pattern still returns the input unchanged at widths larger than the float range.
@@ -16,9 +21,11 @@ Unreleased
 - Let ``join`` consume iterables without testing their truth value.
 - Recover finite ``mean_by`` results when summing finite values returned by an iteratee overflows, without evaluating the iteratee again.
 - Clarify ``scale``'s proportional formula, signed-input behavior, and input requirements. A positive ``maximum`` is not an upper bound for all-negative inputs.
+- Compare two sets by their elements in ``is_match`` and ``is_match_with``, including when filtering collections with object predicates. A nonempty set never matched, not even an equal one.
 - Accept ``Decimal`` numbers in ``zscore`` instead of raising ``TypeError``.
 - Skip a ``None`` source in ``assign``, ``assign_with`` and ``defaults``, as ``merge`` does, instead of raising an error.
 - Return a large float unchanged from ``round_`` at a positive precision when it has nothing to round. The result was scaled by a power of ten and back, so ``round_(1e21, 2)`` returned ``9.999999999999999e+20``.
+- Return ``True`` from ``is_nan`` for NaN itself, both as ``float`` and as ``Decimal``. Only values without a numeric type were recognized.
 - Remove the entire tag in ``strip_tags`` when a quoted attribute contains ``>``.
 - Avoid copying the remaining text in positioned ``starts_with`` checks when both the text and nonempty prefix are plain strings.
 - Return ``False`` from ``includes`` when the target is not a string and the collection is a string, instead of raising ``TypeError``.

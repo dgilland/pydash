@@ -2435,10 +2435,14 @@ def url(*paths: t.Any, **params: t.Any) -> str:
     params_list = flatten_url_params(params)
 
     for path in paths:
-        scheme, netloc, path, query, fragment = urlsplit(path)
+        scheme, netloc, subpath, query, fragment = urlsplit(path)
+        if scheme:
+            # `urlsplit` lowercases the text before the first colon, but it may belong to a path
+            # segment. Restore its case without the whitespace that `urlsplit` removes.
+            scheme = "".join(path.partition(":")[0].split())[-len(scheme) :]
         query = parse_qsl(query, keep_blank_values=True)
         params_list += query
-        paths_list.append(urlunsplit((scheme, netloc, path, "", fragment)))
+        paths_list.append(urlunsplit((scheme, netloc, subpath, "", fragment)))
 
     path = delimitedpathjoin("/", *paths_list)
     first_path = next((part for part in paths_list if part), "")

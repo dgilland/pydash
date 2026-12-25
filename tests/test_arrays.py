@@ -564,6 +564,8 @@ def test_interleave(case, expected):
         (([1, 2, 3],), [1, 2, 3]),
         (([], [101, 2, 1, 10], [2, 1]), []),
         (([],), []),
+        ((["a", "b", "c"], "bcd"), ["b", "c"]),
+        ((["a", "b", "c"], {"b": 1, "d": 2}), ["b"]),
     ],
 )
 def test_intersection(case, expected):
@@ -2120,3 +2122,18 @@ def test_intersection_with_non_string_other_values():
     other = [*array, 1]
 
     assert _.intersection(array, other) == array
+
+
+def test_uniq_deduplicates_distinct_nan_values():
+    # Distinct NaN objects compare unequal with ==, but is_equal (and
+    # difference/intersection) already treat NaN as equal to itself, so
+    # uniqueness must not depend on NaN object identity.
+    result = _.uniq([float("nan"), float("nan"), 1.0, 1.0])
+    assert len(result) == 2
+    assert math.isnan(result[0])
+    assert result[1] == 1.0
+
+    records = [{"x": float("nan")}, {"x": float("nan")}, {"x": 1.0}]
+    assert _.uniq_by(records, "x") == [records[0], records[2]]
+    assert len(_.union([float("nan")], [float("nan")])) == 1
+    assert len(_.uniq([{"x": float("nan")}, {"x": float("nan")}])) == 1
