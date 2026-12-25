@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Insert a replacement as it is in ``replace``, ``replace_start`` and ``replace_end`` when ``pattern`` is escaped. Its backslashes were read as regular expression escapes, so ``replace("a/b", "/", "\\")`` raised ``re.error``. Pass ``escape=False`` or a compiled pattern to use escapes and group references.
 - Return exact multiples from ``ceil``, ``floor`` and ``round_`` for integers at a negative precision, and from ``round_`` for floats. ``ceil(600000, -5)`` returned ``700000.0`` and ``floor(10**11, -11)`` returned ``0.0``.
 - Preserve the case of path segments that contain a colon in ``url``, so ``url("/wiki", "Category:Physics")`` no longer returns ``"/wiki/category:Physics"``.
 - Return ``False`` from ``includes`` for incompatible targets and out-of-range byte values in ``bytes`` and ``bytearray``.
