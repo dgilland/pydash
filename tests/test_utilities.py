@@ -1,7 +1,9 @@
 from collections import defaultdict
+import gc
 from itertools import islice
 import time
 from unittest import mock
+import weakref
 
 import pytest
 
@@ -380,6 +382,45 @@ def test_memoize(case, args, kwargs, key):
     assert memoized(*args, **kwargs) == expected
     assert memoized.cache
     assert memoized.cache[key] == expected
+
+
+class PlainObject:
+    def __init__(self, value):
+        self.value = value
+
+
+@parametrize(
+    "call",
+    [
+        lambda memoized, item: memoized(item),
+        lambda memoized, item: memoized(item=item),
+        lambda memoized, item: memoized([item]),
+    ],
+    ids=["positional", "keyword", "nested"],
+)
+def test_memoize_distinguishes_objects_without_a_repr(call):
+    memoized = _.memoize(lambda item: item[0].value if isinstance(item, list) else item.value)
+    assert [call(memoized, PlainObject(value)) for value in range(100)] == list(range(100))
+
+
+def test_memoize_distinguishes_iterators():
+    memoized = _.memoize(list)
+    assert [memoized(iter([value])) for value in range(100)] == [[value] for value in range(100)]
+
+
+def test_memoize_releases_arguments_with_the_cache_entry():
+    memoized = _.memoize(lambda item: item.value)
+    item = PlainObject(1)
+    reference = weakref.ref(item)
+    assert memoized(item) == 1
+
+    del item
+    gc.collect()
+    assert reference() is not None
+
+    memoized.cache.clear()
+    gc.collect()
+    assert reference() is None
 
 
 class FalseyResolver:

@@ -18,6 +18,7 @@ Unreleased
 - Speed up ``escape`` on plain strings by replacing each kind of HTML character in bulk.
 - Create a ``dict`` instead of raising ``IndexError`` when ``set_`` or ``update_with`` is given a negative bracket index into a missing value, such as ``set_({}, "a[-1]", 5)``.
 - Sort in descending order for a ``"desc"`` entry in the ``orders`` of ``order_by``. It was read as true, so the key was sorted in ascending order.
+- Keep the arguments of a ``memoize`` call alive while its result is cached. The default cache key contains the address of an object without its own ``repr``, so a new object at a reused address got the result of a different one.
 - Let ``join`` consume iterables without testing their truth value.
 - Recover finite ``mean_by`` results when summing finite values returned by an iteratee overflows, without evaluating the iteratee again.
 - Clarify ``scale``'s proportional formula, signed-input behavior, and input requirements. A positive ``maximum`` is not an upper bound for all-negative inputs.
