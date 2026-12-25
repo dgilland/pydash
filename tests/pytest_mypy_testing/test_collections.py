@@ -211,7 +211,7 @@ def test_mypy_reject() -> None:
 
 @pytest.mark.mypy_testing
 def test_mypy_sample() -> None:
-    reveal_type(_.sample([1, 2, 3, 4, 5]))  # R: builtins.int
+    reveal_type(_.sample([1, 2, 3, 4, 5]))  # R: Union[builtins.int, None]
 
 
 @pytest.mark.mypy_testing

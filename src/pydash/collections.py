@@ -2121,7 +2121,7 @@ def reject(collection, predicate=None):
     return [value for is_true, value, _, _ in iteriteratee(collection, predicate) if not is_true]
 
 
-def sample(collection: t.Sequence[T]) -> T:
+def sample(collection: t.Sequence[T]) -> t.Union[T, None]:
     """
     Retrieves a random element from a given `collection`.
 
@@ -2129,13 +2129,14 @@ def sample(collection: t.Sequence[T]) -> T:
         collection: Collection to iterate over.
 
     Returns:
-        Random element from the given collection.
+        Random element from the given collection, or ``None`` if the collection is empty.
 
     Example:
 
         >>> items = [1, 2, 3, 4, 5]
         >>> results = sample(items)
         >>> assert results in items
+        >>> sample([])
 
     .. versionadded:: 1.0.0
 
@@ -2143,6 +2144,9 @@ def sample(collection: t.Sequence[T]) -> T:
         Moved multiple samples functionality to :func:`sample_size`. This
         function now only returns a single random sample.
     """
+    if len(collection) == 0:
+        return None
+
     return random.choice(collection)
 
 
