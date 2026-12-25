@@ -1,6 +1,7 @@
 from copy import deepcopy
 from functools import partial
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -161,6 +162,60 @@ def test_chaining_plant():
 
     assert square_sum1.value() == 30
     assert square_sum2.value() == 174
+
+
+def test_chaining_plant_with_non_wrapper_values_having__value():
+    class Box:
+        def __init__(self, value):
+            self._value = value
+            self.method = "not_callable"
+
+    nested_chain = _.chain([1, 2]).sum()
+    wrapped_holder = SimpleNamespace(_value=ChainWrapper(1, _.add))
+    plain_holder = SimpleNamespace(_value=42)
+    box = Box(7)
+
+    for original in (plain_holder, wrapped_holder, box, _.chain([1, 2]), nested_chain):
+        chain = _.chain(original)
+        planted = chain.plant([5, 6])
+
+        assert planted.value() == [5, 6]
+        assert chain.value() is original
+
+    # Multi-step chains whose seed object happens to have a `_value` attribute also plant cleanly
+    # and remain lazy until evaluated.
+    calls = []
+
+    def extract(item):
+        calls.append(item)
+        return item._value
+
+    multi = _.chain(wrapped_holder).apply(extract)
+    planted_multi = multi.plant(plain_holder)
+    assert calls == []
+    assert planted_multi.value() == 42
+    assert multi.value() is wrapped_holder._value
+    assert calls == [plain_holder, wrapped_holder]
+
+
+def test_chaining_plant_with_late_value_chain():
+    late = _.chain().map_(lambda x: x * 2).sum()
+    planted = late.plant([1, 2, 3])
+
+    assert planted.value() == 12
+    assert late([4, 5]) == 18
+
+
+@parametrize("length", [1, 3])
+def test_chaining_plant_raises_for_cyclic_wrappers(length):
+    first = ChainWrapper(0, _.identity)
+    outer = first
+    for _index in range(length - 1):
+        outer = ChainWrapper(outer, _.identity)
+    first._value = outer
+
+    with pytest.raises(RecursionError, match="Cycle in chain wrappers"):
+        _.chain(outer).plant(1)
 
 
 def test_chaining_commit():

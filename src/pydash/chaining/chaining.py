@@ -73,23 +73,23 @@ class Chain(AllFuncs, t.Generic[ValueT_co]):
         Args:
             value: Value to plant as the initial chain value.
         """
-        # pylint: disable=no-member,maybe-no-member
         wrapper = self._value
-        wrappers = []
+        wrappers: t.List[ChainWrapper[t.Any]] = []
+        seen: t.Set[int] = set()
 
-        if hasattr(wrapper, "_value"):
-            wrappers = [wrapper]
-
-            while isinstance(wrapper._value, ChainWrapper):
-                wrapper = wrapper._value  # type: ignore
-                wrappers.insert(0, wrapper)
+        while isinstance(wrapper, ChainWrapper):
+            if id(wrapper) in seen:
+                raise RecursionError("Cycle in chain wrappers")
+            seen.add(id(wrapper))
+            wrappers.append(wrapper)
+            wrapper = wrapper._value
 
         clone: Chain[t.Any] = Chain(value)
 
-        for wrap in wrappers:
-            clone = ChainWrapper(clone._value, wrap.method)(  # type: ignore
-                *wrap.args,  # type: ignore
-                **wrap.kwargs,  # type: ignore
+        for wrap in reversed(wrappers):
+            clone = ChainWrapper(clone._value, wrap.method)(
+                *wrap.args,
+                **wrap.kwargs,
             )
 
         return clone
