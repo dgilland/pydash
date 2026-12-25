@@ -24,6 +24,7 @@ Unreleased
 - Accept ``Decimal`` numbers in ``zscore`` instead of raising ``TypeError``.
 - Skip a ``None`` source in ``assign``, ``assign_with`` and ``defaults``, as ``merge`` does, instead of raising an error.
 - Return a large float unchanged from ``round_`` at a positive precision when it has nothing to round. The result was scaled by a power of ten and back, so ``round_(1e21, 2)`` returned ``9.999999999999999e+20``.
+- Return ``True`` from ``is_nan`` for NaN itself, both as ``float`` and as ``Decimal``. Only values without a numeric type were recognized.
 - Remove the entire tag in ``strip_tags`` when a quoted attribute contains ``>``.
 - Avoid copying the remaining text in positioned ``starts_with`` checks when both the text and nonempty prefix are plain strings.
 - Return ``False`` from ``includes`` when the target is not a string and the collection is a string, instead of raising ``TypeError``.

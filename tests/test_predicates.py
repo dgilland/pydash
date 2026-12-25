@@ -694,10 +694,21 @@ def test_is_monotone(case, expected):
         (123.45, False),
         (decimal.Decimal(1), False),
         ("1", True),
+        (None, True),
+        (10**400, False),
+        (float("inf"), False),
+        (float("nan"), True),
+        (decimal.Decimal("Infinity"), False),
+        (decimal.Decimal("NaN"), True),
+        (decimal.Decimal("sNaN"), True),
     ],
 )
 def test_is_nan(case, expected):
     assert _.is_nan(case) == expected
+
+
+def test_is_nan_removes_nan_from_numbers():
+    assert _.reject([1.5, float("nan"), decimal.Decimal("NaN"), 3], _.is_nan) == [1.5, 3]
 
 
 @parametrize(

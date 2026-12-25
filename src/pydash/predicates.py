@@ -1386,7 +1386,7 @@ def is_monotone_cmp(
 
 def is_nan(value: t.Any) -> bool:
     """
-    Checks if `value` is not a number.
+    Checks if `value` is not a number. This includes NaN values of ``float`` and ``Decimal``.
 
     Args:
         value: Value to check.
@@ -1398,6 +1398,8 @@ def is_nan(value: t.Any) -> bool:
 
         >>> is_nan("a")
         True
+        >>> is_nan(float("nan"))
+        True
         >>> is_nan(1)
         False
         >>> is_nan(1.0)
@@ -1405,7 +1407,11 @@ def is_nan(value: t.Any) -> bool:
 
     .. versionadded:: 1.0.0
     """
-    return not is_number(value)
+    return (
+        not is_number(value)
+        or (isinstance(value, float) and math.isnan(value))
+        or (isinstance(value, decimal.Decimal) and value.is_nan())
+    )
 
 
 def is_negative(value: t.Any) -> bool:
