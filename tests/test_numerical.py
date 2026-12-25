@@ -16,6 +16,18 @@ parametrize = pytest.mark.parametrize
     "case,expected",
     [
         ((5, 3), 8),
+        # None is replaced by the identity default, as in subtract,
+        # multiply and divide, instead of raising TypeError.
+        ((None, 1), 1),
+        ((1, None), 1),
+        ((None, None), 0),
+        # Numeric strings are converted, as in the other math operators,
+        # instead of being concatenated.
+        (("10", "5"), 15.0),
+        (("10", 5), 15.0),
+        # Non-numeric operands keep their native addition behavior.
+        (([1], [2]), [1, 2]),
+        (("a", "b"), "ab"),
     ],
 )
 def test_add(case, expected):
