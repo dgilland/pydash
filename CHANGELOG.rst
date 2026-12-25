@@ -7,6 +7,8 @@ Unreleased
 ----------
 
 - Remove the requested items when ``omit`` or ``omit_by`` is given several paths into the same nested list. Each removal shifted the indexes of the next one, so ``omit({"a": [1, 2, 3]}, "a[0]", "a[1]")`` returned ``{"a": [2]}`` instead of ``{"a": [3]}``.
+- Insert a replacement as it is in ``replace``, ``replace_start`` and ``replace_end`` when ``pattern`` is escaped. Its backslashes were read as regular expression escapes, so ``replace("a/b", "/", "\\")`` raised ``re.error``. Pass ``escape=False`` or a compiled pattern to use escapes and group references.
+- Report the signed infinity for a downward vertical line in ``slope`` and ``NaN`` for identical points, instead of ``inf`` for every pair of points that share an x coordinate. ``slope((0, 10), (0, 0))`` returned ``inf`` and ``slope((1, 1), (1, 1))`` returned ``inf`` instead of ``nan``.
 - Return exact multiples from ``ceil``, ``floor`` and ``round_`` for integers at a negative precision, and from ``round_`` for floats. ``ceil(600000, -5)`` returned ``700000.0`` and ``floor(10**11, -11)`` returned ``0.0``.
 - Preserve the case of path segments that contain a colon in ``url``, so ``url("/wiki", "Category:Physics")`` no longer returns ``"/wiki/category:Physics"``.
 - Return ``False`` from ``includes`` for incompatible targets and out-of-range byte values in ``bytes`` and ``bytearray``.
@@ -19,6 +21,7 @@ Unreleased
 - Speed up ``escape`` on plain strings by replacing each kind of HTML character in bulk.
 - Create a ``dict`` instead of raising ``IndexError`` when ``set_`` or ``update_with`` is given a negative bracket index into a missing value, such as ``set_({}, "a[-1]", 5)``.
 - Sort in descending order for a ``"desc"`` entry in the ``orders`` of ``order_by``. It was read as true, so the key was sorted in ascending order.
+- Keep the arguments of a ``memoize`` call alive while its result is cached. The default cache key contains the address of an object without its own ``repr``, so a new object at a reused address got the result of a different one.
 - Let ``join`` consume iterables without testing their truth value.
 - Recover finite ``mean_by`` results when summing finite values returned by an iteratee overflows, without evaluating the iteratee again.
 - Clarify ``scale``'s proportional formula, signed-input behavior, and input requirements. A positive ``maximum`` is not an upper bound for all-negative inputs.
@@ -44,6 +47,7 @@ Unreleased
 - Convert all mapping values to a list in ``to_list``, consistently with plain dictionaries.
 - Keep existing lazy chains independent when a saved chain method is called again.
 - Accept iterable values in the ``zip_object`` type signature and sequence values in ``zip_object_deep``, including their chaining signatures.
+- Return ``"/"`` from ``url`` when every path is the root, such as ``url("/", "/")``, instead of an empty string.
 - Preserve finite ``zscore`` results when subtracting the mean overflows.
 - Round finite floats at extreme precision without scale overflow or division by zero.
 - Recover finite ``scale`` results when the intermediate ratio overflows or underflows.

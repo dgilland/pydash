@@ -1158,6 +1158,23 @@ def is_list(value: t.Any) -> bool:
     return isinstance(value, list)
 
 
+def _both_nan(value: t.Any, other: t.Any) -> bool:
+    # NaN equals NaN (lodash semantics, as in eq/is_equal). Only float and
+    # Decimal NaN take this path, so other types are never forced into a
+    # truth value (e.g. numpy arrays, whose == returns an array).
+    return (
+        isinstance(value, float)
+        and isinstance(other, float)
+        and math.isnan(value)
+        and math.isnan(other)
+    ) or (
+        isinstance(value, decimal.Decimal)
+        and isinstance(other, decimal.Decimal)
+        and value.is_nan()
+        and other.is_nan()
+    )
+
+
 def is_match(obj: t.Any, source: t.Any) -> bool:
     """
     Performs a partial deep comparison between `obj` and `source` to determine if `obj` contains
@@ -1270,7 +1287,9 @@ def is_match_with(
             for value in source
         )
     elif both_sets:
-        equal = source <= obj
+        # A NaN element cannot be found by subset comparison when it is a
+        # distinct object, so match it against any NaN element of obj.
+        equal = all(value in obj or any(_both_nan(item, value) for item in obj) for value in source)
     elif isinstance(source, (Mapping, Iterable)) and not isinstance(source, str):
         # An empty source matches vacuously, including one-shot iterators.
         equal = True
@@ -1296,7 +1315,7 @@ def is_match_with(
         result = (
             callit(customizer, obj, source, _key, _obj, _source) if callable(customizer) else None
         )
-        equal = obj == source if result is None else result
+        equal = (obj == source or _both_nan(obj, source)) if result is None else result
 
     return equal
 

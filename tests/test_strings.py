@@ -831,6 +831,31 @@ def test_replace(case, expected):
 @parametrize(
     "case,expected",
     [
+        (("a/b/c", "/", "\\"), "a\\b\\c"),
+        (("a,b", ",", r"\n"), r"a\nb"),
+        (("x1", "1", r"\1"), r"x\1"),
+        (("x1", "1", r"\g<0>"), r"x\g<0>"),
+        (("aXbx", "x", r"\d", True), r"a\db\d"),
+    ],
+)
+def test_replace_literal_backslash(case, expected):
+    assert _.replace(*case) == expected
+
+
+def test_replace_literal_backslash_at_string_boundaries():
+    assert _.replace_start("/a/", "/", "\\") == "\\a/"
+    assert _.replace_end("/a/", "/", "\\") == "/a\\"
+
+
+def test_replace_regex_group_references():
+    assert _.replace("ab", "(a)(b)", r"\2\1", escape=False) == "ba"
+    assert _.replace("ab", re.compile("(a)(b)"), r"\2\1") == "ba"
+    assert _.replace("ab", "a", lambda match: match.group() * 2) == "aab"
+
+
+@parametrize(
+    "case,expected",
+    [
         (("foo", "o", "a"), "foa"),
         (("foo", "f", "a"), "foo"),
     ],
@@ -1474,6 +1499,20 @@ def test_upper_case(case, expected):
 )
 def test_upper_first(case, expected):
     assert _.upper_first(case) == expected
+
+
+@parametrize(
+    "paths",
+    [
+        ("/", "/"),
+        ("/", "", "/"),
+        ("/", "/", "/"),
+        ("/", ["/"]),
+    ],
+)
+def test_url_joins_root_paths_to_root(paths):
+    assert _.url(*paths) == "/"
+    assert _.url(*paths, a=1) == "/?a=1"
 
 
 @parametrize(

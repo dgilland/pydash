@@ -643,6 +643,19 @@ def test_slope_preserves_large_integer_arithmetic():
 
 def test_slope_preserves_vertical_lines():
     assert _.slope((1e308, -1e308), (1e308, 1e308)) == float("inf")
+    # A downward vertical line has the opposite signed infinity.
+    assert _.slope((1e308, 1e308), (1e308, -1e308)) == float("-inf")
+    assert _.slope((0, 10), (0, 0)) == float("-inf")
+    assert _.slope((0, Decimal(2)), (0, Decimal(1))) == float("-inf")
+
+
+def test_slope_of_identical_points_is_nan():
+    # Identical points have no rise and no run, so the slope is undefined
+    # rather than infinite.
+    assert math.isnan(_.slope((1, 1), (1, 1)))
+    assert math.isnan(_.slope((0.0, float("inf")), (0.0, float("inf"))))
+    assert math.isnan(_.slope((0, float("nan")), (0, 1)))
+    assert math.isnan(_.slope((0, Decimal("NaN")), (0, Decimal(1))))
 
 
 @parametrize("point1,point2,error", [((1,), (2, 3), IndexError), (("x", 1), (2, 3), TypeError)])

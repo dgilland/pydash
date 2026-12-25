@@ -1414,8 +1414,18 @@ def test_union_with(case, expected):
     ],
 )
 def test_unshift(case, expected):
-    assert _.unshift(*case) == expected
+    assert _.unshift(*case) is case[0]
     assert case[0] == expected
+
+
+def test_unshift_preserves_custom_insert():
+    class UpperList(list[str]):
+        def insert(self, index, item):
+            super().insert(index, item.upper())
+
+    values = UpperList(["C"])
+    assert _.unshift(values, "a", "b") is values
+    assert values == ["A", "B", "C"]
 
 
 @parametrize(
@@ -2137,3 +2147,18 @@ def test_uniq_deduplicates_distinct_nan_values():
     assert _.uniq_by(records, "x") == [records[0], records[2]]
     assert len(_.union([float("nan")], [float("nan")])) == 1
     assert len(_.uniq([{"x": float("nan")}, {"x": float("nan")}])) == 1
+
+
+def test_search_and_removal_find_distinct_nan_values():
+    # Distinct NaN objects compare unequal with ==, but is_equal, eq, uniq,
+    # difference and intersection already treat NaN as equal to itself, so
+    # searching for or removing NaN must not depend on object identity.
+    assert _.index_of([1.0, float("nan"), 3.0], float("nan")) == 1
+    assert _.index_of([float("nan"), 1.0, float("nan")], float("nan"), 1) == 2
+    assert _.index_of([1.0, 2.0], float("nan")) == -1
+    assert _.last_index_of([float("nan"), 1.0, float("nan")], float("nan")) == 2
+    assert _.last_index_of([float("nan"), 1.0, float("nan")], float("nan"), 1) == 0
+    assert _.without([float("nan"), 1.0, float("nan"), 2.0], float("nan")) == [1.0, 2.0]
+    array = [float("nan"), 1.0]
+    assert _.pull(array, float("nan")) == [1.0]
+    assert array == [1.0]

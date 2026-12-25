@@ -812,6 +812,17 @@ def index_of(array: t.Sequence[T], value: T, from_index: int = 0) -> int:
             return -1
         return array.index(tail.start) + index
 
+    if isinstance(value, float) and math.isnan(value):
+        # Distinct NaN objects compare unequal with ==, so list.index only
+        # finds the identical object. is_equal treats NaN as equal to
+        # itself, so scan for any NaN instead.
+        start = from_index + len(array) if from_index < 0 else from_index
+        for index in range(max(0, start), len(array)):
+            item = array[index]
+            if isinstance(item, float) and math.isnan(item):
+                return index
+        return -1
+
     try:
         return array.index(value, from_index)
     except ValueError:
@@ -1159,8 +1170,12 @@ def last_index_of(
         found = index_of(array, value)
         return found if found <= index else -1
 
+    value_is_nan = isinstance(value, float) and math.isnan(value)
     while index >= 0:
-        if index < array_len and array[index] == value:
+        if index < array_len and (
+            (value_is_nan and isinstance(array[index], float) and math.isnan(array[index]))
+            or array[index] == value
+        ):
             return index
         index -= 1
     return -1
@@ -2434,8 +2449,13 @@ def unshift(array: t.List[T], *items: T2) -> t.List[t.Union[T, T2]]:
 
     .. versionadded:: 2.2.0
     """
-    for item in reverse(items):
-        array.insert(0, item)  # type: ignore
+    if type(array) is list:
+        # Shift the existing elements only once, regardless of the number of items.
+        array[:0] = items  # type: ignore
+    else:
+        # Preserve custom insert behavior on list subclasses.
+        for item in reverse(items):
+            array.insert(0, item)  # type: ignore
 
     return array  # type: ignore
 
@@ -2576,6 +2596,16 @@ def without(array: t.Iterable[T], *values: T) -> t.List[T]:
 
     .. versionadded:: 1.0.0
     """
+    if any(isinstance(value, float) and math.isnan(value) for value in values):
+        # Distinct NaN objects compare unequal with ==, so ``in`` only
+        # matches the identical object. is_equal treats NaN as equal to
+        # itself, so remove every NaN.
+        return [
+            item
+            for item in array
+            if item not in values and not (isinstance(item, float) and math.isnan(item))
+        ]
+
     return [item for item in array if item not in values]
 
 

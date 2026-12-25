@@ -584,6 +584,12 @@ def matches_property(key: t.Any, value: t.Any) -> t.Callable[[t.Any], bool]:
     return _matches_property
 
 
+class MemoizeKey(str):
+    """Default cache key of :func:`memoize`, which keeps the arguments alive while it is cached."""
+
+    arguments: t.Tuple[t.Any, ...]
+
+
 class MemoizedFunc(Protocol[P, T, T2]):
     cache: t.Dict[T2, T]
 
@@ -605,7 +611,8 @@ def memoize(func, resolver=None):
     Creates a function that memoizes the result of `func`. If `resolver` is provided it will be used
     to determine the cache key for storing the result based on the arguments provided to the
     memoized function. By default, all arguments provided to the memoized function are used as the
-    cache key. The result cache is exposed as the cache property on the memoized function.
+    cache key and are kept alive while the result is cached. The result cache is exposed as the
+    cache property on the memoized function.
 
     Args:
         func: Function to memoize.
@@ -633,7 +640,10 @@ def memoize(func, resolver=None):
         if resolver is not None:
             key = resolver(*args, **kwargs)
         else:
-            key = f"{args}{kwargs}"
+            # The default repr of an object contains its address. No other object may reuse that
+            # address while the key is cached.
+            key = MemoizeKey(f"{args}{kwargs}")
+            key.arguments = (args, kwargs)
 
         if key not in memoized.cache:  # type: ignore
             memoized.cache[key] = func(*args, **kwargs)  # type:ignore

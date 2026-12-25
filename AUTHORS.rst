@@ -117,4 +117,5 @@ Contributors
 - AdamT77, `AdamT77@github <https://github.com/AdamT77>`_
 - WangZai666aw, `WangZai666aw@github <https://github.com/WangZai666aw>`_
 - Jivhesh, `Jivhesh@github <https://github.com/Jivhesh>`_
+- Ishaan3H, `Ishaan3H@github <https://github.com/Ishaan3H>`_
 - tm-droid, `tm-droid@github <https://github.com/tm-droid>`_
