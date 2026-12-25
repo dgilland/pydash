@@ -2543,6 +2543,7 @@ def delimitedpathjoin(delimiter, *paths):
     >>> ret = ".a.b.c.1."
     >>> assert delimitedpathjoin(".", ".", "a", "b", "c", 1, ".") == ret
     >>> assert delimitedpathjoin(".", []) == ""
+    >>> assert delimitedpathjoin(".", ".", ".") == "."
     """
     paths = [pyd.to_string(path) for path in pyd.flatten_deep(paths) if path]
 
@@ -2554,7 +2555,8 @@ def delimitedpathjoin(delimiter, *paths):
         leading = delimiter if paths and paths[0].startswith(delimiter) else ""
         trailing = delimiter if paths and paths[-1].endswith(delimiter) else ""
         middle = delimiter.join([path.strip(delimiter) for path in paths if path.strip(delimiter)])
-        path = "".join([leading, middle, trailing])
+        # Without anything between them, the leading and trailing delimiters are the same one.
+        path = "".join([leading, middle, trailing]) if middle else leading or trailing
 
     return path
 

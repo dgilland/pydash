@@ -1477,6 +1477,20 @@ def test_upper_first(case, expected):
 
 
 @parametrize(
+    "paths",
+    [
+        ("/", "/"),
+        ("/", "", "/"),
+        ("/", "/", "/"),
+        ("/", ["/"]),
+    ],
+)
+def test_url_joins_root_paths_to_root(paths):
+    assert _.url(*paths) == "/"
+    assert _.url(*paths, a=1) == "/?a=1"
+
+
+@parametrize(
     "case,expected",
     [
         ({"args": [""], "kwargs": {}}, ""),
