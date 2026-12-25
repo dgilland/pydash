@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Return ``None`` from ``sample`` for an empty collection, as ``head``, ``last`` and ``nth`` do for missing elements, instead of raising ``IndexError`` from ``random.choice``.
 - Remove the requested items when ``omit`` or ``omit_by`` is given several paths into the same nested list. Each removal shifted the indexes of the next one, so ``omit({"a": [1, 2, 3]}, "a[0]", "a[1]")`` returned ``{"a": [2]}`` instead of ``{"a": [3]}``.
 - Insert a replacement as it is in ``replace``, ``replace_start`` and ``replace_end`` when ``pattern`` is escaped. Its backslashes were read as regular expression escapes, so ``replace("a/b", "/", "\\")`` raised ``re.error``. Pass ``escape=False`` or a compiled pattern to use escapes and group references.
 - Report the signed infinity for a downward vertical line in ``slope`` and ``NaN`` for identical points, instead of ``inf`` for every pair of points that share an x coordinate. ``slope((0, 10), (0, 0))`` returned ``inf`` and ``slope((1, 1), (1, 1))`` returned ``inf`` instead of ``nan``.

@@ -1132,6 +1132,11 @@ def test_sample(case):
     assert _.sample(case) in case
 
 
+@parametrize("case", [[], (), ""])
+def test_sample_empty_collection_returns_none(case):
+    assert _.sample(case) is None
+
+
 @parametrize(
     "case,expected_size",
     [
