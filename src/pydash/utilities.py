@@ -1063,7 +1063,7 @@ def range_(*args):
     .. versionadded:: 1.0.0
 
     .. versionchanged:: 1.1.0
-        Moved to :mod:`pydash.uilities`.
+        Moved to :mod:`pydash.utilities`.
 
     .. versionchanged:: 3.0.0
         Return generator instead of list.
