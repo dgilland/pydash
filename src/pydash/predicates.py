@@ -119,10 +119,23 @@ def eq(value: t.Any, other: t.Any) -> bool:
         True
         >>> eq(1, str(1))
         False
+        >>> eq(float("nan"), float("nan"))
+        True
 
     .. versionadded:: 4.0.0
     """
-    return value is other
+    if value is other:
+        return True
+
+    # Identity alone is not reliable for primitives: equal values built at
+    # runtime (e.g. ``int("1000")``) are distinct objects, while literals may
+    # be cached or interned. Compare primitives of the same type by value,
+    # treating NaN as equal to itself. Everything else, including
+    # containers, keeps comparing by identity.
+    if type(value) is type(other) and isinstance(value, (str, bytes, int, float, complex)):
+        return value == other or (value != value and other != other)  # noqa: PLR0124
+
+    return False
 
 
 def eq_cmp(other: T) -> t.Callable[[T], bool]:
