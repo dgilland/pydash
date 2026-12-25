@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableMapping
 import copy
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from functools import partial
 import re
 import typing as t
@@ -2138,9 +2139,8 @@ def to_integer(obj: t.Any) -> int:
                 return num
 
     try:
-        # Convert to float first to handle converting floats as string since int('1.1') would fail
-        # but this won't.
-        num = int(float(obj))
+        # Keep exact numeric types out of float; other values retain their conversion hooks.
+        num = int(obj) if type(obj) in (Decimal, Fraction) else int(float(obj))
     except (ValueError, TypeError, OverflowError):
         num = 0
 
