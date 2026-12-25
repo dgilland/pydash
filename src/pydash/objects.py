@@ -1697,7 +1697,7 @@ def omit_by(obj, iteratee=None):
 
         for path in paths:
             tokens = to_path_tokens(path)
-            parent = _unset_parent(cloned, tokens)
+            parent = _resolve_path_parent(cloned, tokens)
 
             if isinstance(parent, list):
                 try:
@@ -2633,7 +2633,7 @@ def unset(obj: t.Union[t.List[t.Any], t.Dict[t.Any, t.Any]], path: PathT) -> boo
         return False
 
     last_key = tokens[-1].key
-    target = _unset_parent(obj, tokens)
+    target = _resolve_path_parent(obj, tokens)
     did_unset = False
 
     if target is not UNSET:
@@ -2698,7 +2698,7 @@ def values(obj):
 #
 
 
-def _unset_parent(obj, tokens):
+def _resolve_path_parent(obj, tokens):
     """Return the object in `obj` that holds the last key of `tokens` or ``UNSET`` if missing."""
     target = obj
 
