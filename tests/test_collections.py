@@ -1256,6 +1256,33 @@ def test_sort_by(case, expected):
     assert _.sort_by(*case) == expected
 
 
+def test_sort_by_none_keys_sort_like_order_by():
+    items = [
+        {"x": 2, "id": "two"},
+        {"id": "missing"},
+        {"x": None, "id": "none"},
+        {"x": 1, "id": "one"},
+    ]
+
+    assert _.sort_by(items, "x") == [items[1], items[2], items[3], items[0]]
+    assert _.sort_by(items, "x", reverse=True) == [items[0], items[3], items[1], items[2]]
+    assert _.sort_by(items, "x") == _.order_by(items, ["x"])
+    assert _.chain(items).sort_by("x").value() == _.sort_by(items, "x")
+
+
+def test_sort_by_calls_iteratee_once_per_value():
+    calls = []
+
+    def key(value):
+        calls.append(value)
+        return value["x"]
+
+    items = [{"x": 2}, {"x": None}, {"x": 1}]
+
+    assert _.sort_by(items, key) == [items[1], items[2], items[0]]
+    assert calls == items
+
+
 @parametrize(
     "case,expected",
     [
