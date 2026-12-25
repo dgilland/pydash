@@ -890,6 +890,27 @@ def test_is_match_compares_sets_by_their_elements(case, expected):
     assert _.is_match(*case) is expected
 
 
+def test_is_match_treats_distinct_nan_values_as_matching():
+    # Distinct NaN objects are unequal with ==, but eq/is_equal treat NaN as
+    # equal to itself, so a source containing NaN should match an object
+    # whose corresponding value is a different NaN object.
+    assert _.is_match({"a": float("nan")}, {"a": float("nan")}) is True
+    assert _.is_match([{"a": [float("nan")]}], [{"a": [float("nan")]}]) is True
+    assert _.is_match({"a": decimal.Decimal("NaN")}, {"a": decimal.Decimal("NaN")}) is True
+    assert _.is_match({"tags": {float("nan"), 1}}, {"tags": {float("nan")}}) is True
+    assert _.is_match(float("nan"), float("nan")) is True
+    assert _.is_match({"a": 1.0}, {"a": float("nan")}) is False
+    assert _.is_match({"a": float("nan")}, {"a": 1.0}) is False
+
+    records = [{"a": 1.0}, {"a": float("nan")}]
+    assert _.find(records, {"a": float("nan")}) is records[1]
+
+    # A customizer verdict still wins; returning None falls through to the
+    # NaN-aware comparison.
+    assert _.is_match_with({"a": float("nan")}, {"a": float("nan")}, lambda *_: False) is False
+    assert _.is_match_with({"a": float("nan")}, {"a": float("nan")}, lambda *_: None) is True
+
+
 def test_filter_by_set_property():
     records = [{"id": 1, "roles": {"admin", "dev"}}, {"id": 2, "roles": {"dev"}}]
     assert _.filter_(records, {"roles": {"admin"}}) == [records[0]]

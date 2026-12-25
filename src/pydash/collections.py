@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from functools import cmp_to_key
 import inspect
 from itertools import islice
+import math
 import random
 from types import BuiltinFunctionType
 import typing as t
@@ -936,9 +937,19 @@ def includes(
         Renamed from ``contains`` to ``includes`` and removed alias
         ``include``.
     """
+    # Distinct NaN objects compare unequal with ==, so ``in`` only matches
+    # the identical object. is_equal treats NaN as equal to itself, so scan
+    # for any NaN when the target is NaN.
+    target_is_nan = isinstance(target, float) and math.isnan(target)
+
     if isinstance(collection, deque):
         start = slice(from_index, None).indices(len(collection))[0]
-        return target in islice(collection, start, None)
+        items = islice(collection, start, None)
+        return (
+            any(isinstance(item, float) and math.isnan(item) for item in items)
+            if target_is_nan
+            else target in items
+        )
 
     collection_values: t.Container[t.Any]
     if isinstance(collection, Mapping):
@@ -956,7 +967,14 @@ def includes(
         except (TypeError, ValueError):
             return False
 
-    return target in collection_values
+    return (
+        any(
+            isinstance(item, float) and math.isnan(item)
+            for item in collection_values  # type: ignore[union-attr]
+        )
+        if target_is_nan
+        else target in collection_values
+    )
 
 
 @t.overload

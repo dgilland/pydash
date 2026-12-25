@@ -1446,3 +1446,11 @@ def test_nest_mapping_values(factory):
         "x": {"dev": [source["a"]], "ops": [source["b"]]},
         "y": {"dev": [source["c"]]},
     }
+
+
+def test_includes_finds_distinct_nan_values():
+    assert _.includes([1.0, float("nan")], float("nan")) is True
+    assert _.includes([float("nan"), 1.0], float("nan"), 1) is False
+    assert _.includes({"a": float("nan")}, float("nan")) is True
+    assert _.includes(deque([float("nan")]), float("nan")) is True
+    assert _.includes([1.0, 2.0], float("nan")) is False

@@ -1148,7 +1148,16 @@ def slope(point1, point2):
     x2, y2 = point2[0], point2[1]
 
     if x1 == x2:
-        result = INFINITY
+        # A vertical line has no finite slope. Report the signed infinity
+        # of the rise, and NaN when there is no rise to sign it with
+        # (identical points, or a NaN coordinate), matching what
+        # (y2 - y1) / (x2 - x1) gives in float arithmetic. Compare the
+        # y coordinates instead of subtracting them so that extreme
+        # values cannot overflow here.
+        if y1 != y1 or y2 != y2 or y1 == y2:  # noqa: PLR0124
+            result = float("nan")
+        else:
+            result = INFINITY if y2 > y1 else -INFINITY
     else:
         try:
             rise, run = y2 - y1, x2 - x1
