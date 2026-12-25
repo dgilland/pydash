@@ -1544,6 +1544,9 @@ def replace(  # noqa: PLR0917
 
         if escape:
             pattern = re.escape(pattern)
+            if isinstance(repl, str):
+                # The replacement is literal too, so don't read its backslashes as regex escapes.
+                repl = repl.replace("\\", r"\\")
 
         pat = re.compile(pattern, flags=flags)
 
