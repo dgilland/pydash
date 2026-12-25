@@ -913,6 +913,9 @@ def intersection(array: t.Sequence[T], *others: t.Iterable[t.Any]) -> t.List[T]:
     .. versionchanged:: 4.0.0
         Support finding intersection of unhashable types.
     """
+    # A trailing string or dictionary is an iterable here, not a comparator.
+    if others and isinstance(others[-1], (str, dict)):
+        others = (*others[:-1], list(others[-1]))
     return intersection_with(array, *others)
 
 
