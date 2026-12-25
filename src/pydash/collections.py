@@ -2342,13 +2342,18 @@ def sort_by(collection, iteratee=None, reverse=False):
         [3, 2, 1]
         >>> sort_by([{"a": 2}, {"a": 3}, {"a": 1}], "a")
         [{'a': 1}, {'a': 2}, {'a': 3}]
+        >>> sort_by([{"a": 2}, {"a": None}, {"a": 1}], "a")
+        [{'a': None}, {'a': 1}, {'a': 2}]
 
     .. versionadded:: 1.0.0
     """
     if isinstance(collection, Mapping):
         collection = collection.values()
 
-    return sorted(collection, key=pyd.iteratee(iteratee), reverse=reverse)
+    key = pyd.iteratee(iteratee)
+    decorated = [(key(value), value) for value in collection]
+    decorated.sort(key=cmp_to_key(lambda left, right: cmp(left[0], right[0])), reverse=reverse)
+    return [value for _, value in decorated]
 
 
 #
