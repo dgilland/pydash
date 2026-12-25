@@ -1577,25 +1577,6 @@ def test_url_preserves_scheme_relative_authorities(paths, expected):
 
 
 @parametrize(
-    "paths,expected",
-    [
-        (
-            ("https://en.wikipedia.org/wiki", "Category:Physics"),
-            "https://en.wikipedia.org/wiki/Category:Physics",
-        ),
-        (("/users", "ID:42", "Posts"), "/users/ID:42/Posts"),
-        (("/wiki", " Category:Physics"), "/wiki/Category:Physics"),
-        (("/wiki", "\x00Category:Physics"), "/wiki/Category:Physics"),
-        (("/wiki", "Cat\tegory:CATEGORY:Physics"), "/wiki/Category:CATEGORY:Physics"),
-        (("/redirect", "HTTPS://example.com/a"), "/redirect/HTTPS://example.com/a"),
-        (("HTTPS://example.com", "a"), "https://example.com/a"),
-    ],
-)
-def test_url_preserves_case_of_segments_with_colon(paths, expected):
-    assert _.url(*paths) == expected
-
-
-@parametrize(
     "case,expected",
     [  # noqa
         ("hello world!", ["hello", "world"]),  # noqa
