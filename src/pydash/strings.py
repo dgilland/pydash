@@ -1497,7 +1497,8 @@ def replace(  # noqa: PLR0917
             replaces all.
         escape: Whether to escape `pattern` when searching. This is needed if a
             literal replacement is desired when `pattern` may contain special regular expression
-            characters. Defaults to ``True``.
+            characters. Defaults to ``True``. When ``True`` and ``pattern`` is not a compiled
+            pattern, backslashes in a string ``repl`` are also kept as they are.
         from_start: Whether to limit replacement to start of string.
         from_end: Whether to limit replacement to end of string.
 
@@ -1544,6 +1545,11 @@ def replace(  # noqa: PLR0917
 
         if escape:
             pattern = re.escape(pattern)
+
+            if isinstance(repl, str):
+                # A literal pattern takes a literal replacement, so keep ``re`` from reading
+                # backslashes in ``repl`` as escapes or group references.
+                repl = repl.replace("\\", "\\\\")
 
         pat = re.compile(pattern, flags=flags)
 

@@ -829,6 +829,23 @@ def test_replace(case, expected):
 
 
 @parametrize(
+    "repl",
+    [r"C:\new", r"C:\Users", r"\d", r"\1", r"\g<0>", "x\\\\y", "trailing\\"],
+)
+@parametrize("replace_func", [_.replace, _.replace_start, _.replace_end])
+def test_replace_literal_pattern_keeps_backslashes(replace_func, repl):
+    assert replace_func("a.b", "a.b", repl) == repl
+
+
+@parametrize(
+    "pattern,escape",
+    [("(b)", False), (re.compile("(b)"), True)],
+)
+def test_replace_regex_pattern_expands_group_references(pattern, escape):
+    assert _.replace("abc", pattern, r"[\1]", escape=escape) == "a[b]c"
+
+
+@parametrize(
     "case,expected",
     [
         (("foo", "o", "a"), "foa"),
