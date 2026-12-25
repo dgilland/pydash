@@ -2125,7 +2125,7 @@ def sample_size(collection: t.Sequence[T], n: t.Union[int, None] = None) -> t.Li
         []
         >>> sorted(sample_size([1, 2, 3], 10))
         [1, 2, 3]
-        >>> sample_size(['a', 'a'], 2)
+        >>> sample_size(["a", "a"], 2)
         ['a', 'a']
 
     .. versionadded:: 4.0.0
