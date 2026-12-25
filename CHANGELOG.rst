@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Return exact multiples from ``ceil``, ``floor`` and ``round_`` for integers at a negative precision, and from ``round_`` for floats. ``ceil(600000, -5)`` returned ``700000.0`` and ``floor(10**11, -11)`` returned ``0.0``.
 - Preserve the case of path segments that contain a colon in ``url``, so ``url("/wiki", "Category:Physics")`` no longer returns ``"/wiki/category:Physics"``.
 - Return ``False`` from ``includes`` for incompatible targets and out-of-range byte values in ``bytes`` and ``bytearray``.
 - Compare equal primitives by value in ``eq`` instead of by identity alone, so runtime-built values such as ``int("1000")`` and ``float("nan")`` compare equal to themselves. Containers still compare by identity and cross-type comparisons such as ``eq(1, True)`` remain ``False``.

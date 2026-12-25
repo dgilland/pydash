@@ -127,6 +127,30 @@ def test_rounding_decimal_at_negative_precision(function, expected):
         assert function([*values, 20000], -2) == [*expected, 20000.0]
 
 
+@parametrize(
+    "function,value,precision,expected",
+    [
+        (_.ceil, 600000, -5, 600000),
+        (_.ceil, 600001, -5, 700000),
+        (_.ceil, -600000, -5, -600000),
+        (_.ceil, [600000, 600001], -5, [600000, 700000]),
+        (_.floor, 10**11, -11, 10**11),
+        (_.floor, 2 * 10**11, -11, 2 * 10**11),
+        (_.floor, 699999, -5, 600000),
+        (_.floor, -(10**11), -11, -(10**11)),
+        (_.round_, 100000, -5, 100000),
+        (_.round_, -100000, -5, -100000),
+        (_.round_, 100000.0, -5, 100000),
+        (_.round_, 250000, -5, 200000),
+    ],
+)
+def test_rounding_at_negative_precision(function, value, precision, expected):
+    result = function(value, precision)
+    assert result == expected
+    items = result if isinstance(value, list) else [result]
+    assert all(isinstance(item, float) for item in items)
+
+
 @parametrize("function", [_.ceil, _.floor, _.round_])
 @parametrize(
     "value,exception", [(Decimal("Infinity"), OverflowError), (Decimal("NaN"), ValueError)]
