@@ -9,6 +9,7 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable, Iterator, Mapping, Sequence, Sized
 from functools import cmp_to_key
+import math
 import typing as t
 
 import pydash as pyd
@@ -912,6 +913,9 @@ def intersection(array: t.Sequence[T], *others: t.Iterable[t.Any]) -> t.List[T]:
     .. versionchanged:: 4.0.0
         Support finding intersection of unhashable types.
     """
+    # A trailing string or dictionary is an iterable here, not a comparator.
+    if others and isinstance(others[-1], (str, dict)):
+        others = (*others[:-1], list(others[-1]))
     return intersection_with(array, *others)
 
 
@@ -3006,6 +3010,7 @@ def iterunique(array, comparator=None, iteratee=None):  # noqa: PLR0912
 
     seen_hashable = set()
     seen_unhashable = []
+    seen_nan = False
 
     for item in array:
         if iteratee is None:
@@ -3014,15 +3019,26 @@ def iterunique(array, comparator=None, iteratee=None):  # noqa: PLR0912
             cmp_item = iteratee(item)
 
         if comparator is None:
+            # Distinct NaN objects are unequal with == (and hash-based
+            # lookup only deduplicates the identical object), but
+            # is_equal treats NaN as equal to itself, as do difference
+            # and intersection. Track NaN separately so uniqueness does
+            # not depend on object identity.
+            if isinstance(cmp_item, float) and math.isnan(cmp_item):
+                if not seen_nan:
+                    seen_nan = True
+                    yield item
+                continue
+
             try:
                 if cmp_item not in seen_hashable:
                     seen_hashable.add(cmp_item)
-                    if cmp_item not in seen_unhashable:
+                    if not any(pyd.is_equal(cmp_item, seen_item) for seen_item in seen_unhashable):
                         yield item
             except TypeError:
-                if cmp_item not in seen_unhashable and not any(
-                    cmp_item == seen_item for seen_item in seen_hashable
-                ):
+                if not any(
+                    pyd.is_equal(cmp_item, seen_item) for seen_item in seen_unhashable
+                ) and not any(pyd.is_equal(cmp_item, seen_item) for seen_item in seen_hashable):
                     seen_unhashable.append(cmp_item)
                     yield item
         else:

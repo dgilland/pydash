@@ -932,8 +932,12 @@ def includes(
     if isinstance(collection_values, str) and not isinstance(target, str):
         # Only a string can be a part of a string, so any other value is not in it.
         return False
-    if isinstance(collection_values, (bytes, bytearray)) and isinstance(target, str):
-        return False
+    if isinstance(collection_values, (bytes, bytearray)):
+        # Binary sequences accept both byte values and bytes-like subsequences.
+        try:
+            return target in collection_values
+        except (TypeError, ValueError):
+            return False
 
     return target in collection_values
 
