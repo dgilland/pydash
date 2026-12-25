@@ -96,7 +96,7 @@ def add(a, b):
     .. versionchanged:: 4.0.0
         Only support two argument addition.
     """
-    return a + b
+    return call_math_operator(a, b, operator.add, 0)
 
 
 @t.overload

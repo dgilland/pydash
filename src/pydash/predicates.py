@@ -6,7 +6,7 @@ Predicate functions that return boolean evaluations of objects.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Set
 import datetime
 import decimal
 from itertools import islice
@@ -119,10 +119,23 @@ def eq(value: t.Any, other: t.Any) -> bool:
         True
         >>> eq(1, str(1))
         False
+        >>> eq(float("nan"), float("nan"))
+        True
 
     .. versionadded:: 4.0.0
     """
-    return value is other
+    if value is other:
+        return True
+
+    # Identity alone is not reliable for primitives: equal values built at
+    # runtime (e.g. ``int("1000")``) are distinct objects, while literals may
+    # be cached or interned. Compare primitives of the same type by value,
+    # treating NaN as equal to itself. Everything else, including
+    # containers, keeps comparing by identity.
+    if type(value) is type(other) and isinstance(value, (str, bytes, int, float, complex)):
+        return value == other or (value != value and other != other)  # noqa: PLR0124
+
+    return False
 
 
 def eq_cmp(other: T) -> t.Callable[[T], bool]:
@@ -1149,7 +1162,7 @@ def is_match(obj: t.Any, source: t.Any) -> bool:
     """
     Performs a partial deep comparison between `obj` and `source` to determine if `obj` contains
     equivalent property values. Mapping keys are compared literally, so string and integer keys
-    remain distinct.
+    remain distinct. A set matches if `obj` has all of its elements.
 
     Args:
         obj: Object to compare.
@@ -1166,6 +1179,8 @@ def is_match(obj: t.Any, source: t.Any) -> bool:
         False
         >>> is_match({'a': [{'b': [{'c': 3, 'd': 4}]}]},\
                      {'a': [{'b': [{'d': 4}]}]})
+        True
+        >>> is_match({'a': {1, 2, 3}}, {'a': {1, 3}})
         True
 
     .. versionadded:: 3.0.0
@@ -1243,17 +1258,20 @@ def is_match_with(
     if _source is UNSET:
         _source = source
 
-    if not callable(customizer):
+    both_sets = isinstance(source, Set) and isinstance(obj, Set)
 
-        def cbk(obj_value, src_value):
-            return obj_value == src_value
-
-        # no attribute `_argcount`
-        cbk._argcount = 2  # type: ignore
-    else:
-        cbk = customizer
-
-    if isinstance(source, (Mapping, Iterable)) and not isinstance(source, str):
+    if both_sets and callable(customizer):
+        # Set elements have no key, so each one can match any element of `obj`.
+        equal = all(
+            any(
+                is_match_with(item, value, customizer, _key=_key, _obj=_obj, _source=_source)
+                for item in obj
+            )
+            for value in source
+        )
+    elif both_sets:
+        equal = source <= obj
+    elif isinstance(source, (Mapping, Iterable)) and not isinstance(source, str):
         # An empty source matches vacuously, including one-shot iterators.
         equal = True
 
@@ -1268,14 +1286,17 @@ def is_match_with(
             except Exception:
                 equal = False
             else:
-                equal = is_match_with(obj_value, value, cbk, _key=key, _obj=_obj, _source=_source)
+                equal = is_match_with(
+                    obj_value, value, customizer, _key=key, _obj=_obj, _source=_source
+                )
 
             if not equal:
                 break
     else:
-        equal = callit(cbk, obj, source, _key, _obj, _source)
-        if equal is None:
-            equal = obj == source
+        result = (
+            callit(customizer, obj, source, _key, _obj, _source) if callable(customizer) else None
+        )
+        equal = obj == source if result is None else result
 
     return equal
 

@@ -36,7 +36,25 @@ def test_is_match_with_missing_values_remain_nonmatches(value, source):
 
 @parametrize(
     "value,other,expected",
-    [("a", "a", True), (None, None, True), (None, "", False), (1, str(1), False)],
+    [
+        ("a", "a", True),
+        (None, None, True),
+        (None, "", False),
+        (1, str(1), False),
+        # Equal primitives constructed at runtime are distinct objects, so
+        # identity alone must not decide the result.
+        (int("1000"), int("1000"), True),
+        (float("1.5"), float("1.5"), True),
+        ("".join(["ab", "cd"]), "abcd", True),
+        (b"".join([b"a", b"b"]), b"ab", True),
+        (float("nan"), float("nan"), True),
+        (0.0, -0.0, True),
+        # Strictness is preserved across types, and containers still
+        # compare by identity rather than by value.
+        (1, True, False),
+        (1, 1.0, False),
+        ([1], [1], False),
+    ],
 )
 def test_eq(value, other, expected):
     assert _.eq(value, other) == expected
@@ -840,6 +858,47 @@ def test_is_zero(case, expected):
 @parametrize("obj", [[], [1], {}, None])
 def test_is_match_empty_iterator_source(obj):
     assert _.is_match(obj, iter([]))
+
+
+@parametrize(
+    "case,expected",
+    [
+        (({1, 2}, {1, 2}), True),
+        (({1, 2, 3}, {3, 1}), True),
+        (({1}, {1, 3}), False),
+        (({1}, set()), True),
+        ((frozenset([1, 2]), {2}), True),
+        (({"a": 1, "b": 2}.keys(), {"b"}), True),
+        (({"tags": {"x", "y"}}, {"tags": {"y"}}), True),
+        (({"tags": {"x", "y"}}, {"tags": {"z"}}), False),
+        (([{"tags": {"x"}}], [{"tags": {"x"}}]), True),
+        (({"tags": None}, {"tags": {"x"}}), False),
+    ],
+)
+def test_is_match_compares_sets_by_their_elements(case, expected):
+    assert _.is_match(*case) is expected
+
+
+def test_filter_by_set_property():
+    records = [{"id": 1, "roles": {"admin", "dev"}}, {"id": 2, "roles": {"dev"}}]
+    assert _.filter_(records, {"roles": {"admin"}}) == [records[0]]
+
+
+@parametrize(
+    "obj,source,expected",
+    [
+        ({"tags": {"Red", "Blue"}}, {"tags": {"blue"}}, True),
+        ({"tags": {"Red", "Blue"}}, {"tags": {"blue", "RED"}}, True),
+        ({"tags": {"Red", "Blue"}}, {"tags": {"blue", "green"}}, False),
+        ({"tags": {"Red", 1}}, {"tags": {"red", 1}}, True),
+    ],
+)
+def test_is_match_with_calls_customizer_for_set_elements(obj, source, expected):
+    def ignore_case(obj_value, src_value):
+        both_strings = _.is_string(obj_value) and _.is_string(src_value)
+        return obj_value.lower() == src_value.lower() if both_strings else None
+
+    assert _.is_match_with(obj, source, ignore_case) is expected
 
 
 def test_is_match_does_not_truth_test_iterable_sources():
