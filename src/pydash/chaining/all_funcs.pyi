@@ -1091,6 +1091,14 @@ class AllFuncs:
 
     @t.overload
     def group_by(
+        self: "Chain[t.Mapping[t.Any, T2]]", iteratee: t.Callable[[T2], T3]
+    ) -> "Chain[t.Dict[T3, t.List[T2]]]": ...
+    @t.overload
+    def group_by(
+        self: "Chain[t.Mapping[t.Any, T2]]", iteratee: t.Union[IterateeObjT, None] = None
+    ) -> "Chain[t.Dict[t.Any, t.List[T2]]]": ...
+    @t.overload
+    def group_by(
         self: "Chain[t.Iterable[T]]", iteratee: t.Callable[[T], T2]
     ) -> "Chain[t.Dict[T2, t.List[T]]]": ...
     @t.overload
@@ -1123,6 +1131,10 @@ class AllFuncs:
     ) -> "Chain[t.List[t.Any]]":
         return self._wrap(pyd.invoke_map)(path, *args, **kwargs)
 
+    @t.overload
+    def key_by(
+        self: "Chain[t.Mapping[t.Any, T2]]", iteratee: t.Callable[[T2], T3]
+    ) -> "Chain[t.Dict[T3, T2]]": ...
     @t.overload
     def key_by(
         self: "Chain[t.Iterable[T]]", iteratee: t.Callable[[T], T2]

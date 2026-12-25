@@ -116,3 +116,4 @@ Contributors
 - Musaab1103, `Musaab1103@github <https://github.com/Musaab1103>`_
 - AdamT77, `AdamT77@github <https://github.com/AdamT77>`_
 - WangZai666aw, `WangZai666aw@github <https://github.com/WangZai666aw>`_
+- Jivhesh, `Jivhesh@github <https://github.com/Jivhesh>`_

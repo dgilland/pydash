@@ -844,6 +844,18 @@ def for_each_right(collection, iteratee):
 
 
 @t.overload
+def group_by(
+    collection: t.Mapping[t.Any, T2], iteratee: t.Callable[[T2], T3]
+) -> t.Dict[T3, t.List[T2]]: ...
+
+
+@t.overload
+def group_by(
+    collection: t.Mapping[t.Any, T2], iteratee: t.Union[IterateeObjT, None] = None
+) -> t.Dict[t.Any, t.List[T2]]: ...
+
+
+@t.overload
 def group_by(collection: t.Iterable[T], iteratee: t.Callable[[T], T2]) -> t.Dict[T2, t.List[T]]: ...
 
 
@@ -872,9 +884,14 @@ def group_by(collection, iteratee=None):
         >>> results = group_by([{'a': 1, 'b': 2}, {'a': 3, 'b': 4}], {'a': 1})
         >>> assert results == {False: [{'a': 3, 'b': 4}],\
                                True: [{'a': 1, 'b': 2}]}
+        >>> group_by({'x': 4.2, 'y': 6.1, 'z': 6.4}, int)
+        {4: [4.2], 6: [6.1, 6.4]}
 
     .. versionadded:: 1.0.0
     """
+    if isinstance(collection, Mapping):
+        collection = collection.values()
+
     ret = {}
     cbk = pyd.iteratee(iteratee)
 
@@ -991,6 +1008,10 @@ def invoke_map(
 
 
 @t.overload
+def key_by(collection: t.Mapping[t.Any, T2], iteratee: t.Callable[[T2], T3]) -> t.Dict[T3, T2]: ...
+
+
+@t.overload
 def key_by(collection: t.Iterable[T], iteratee: t.Callable[[T], T2]) -> t.Dict[T2, T]: ...
 
 
@@ -1023,6 +1044,9 @@ def key_by(collection, iteratee=None):
     .. versionchanged:: 4.0.0
         Renamed from ``index_by`` to ``key_by``.
     """
+    if isinstance(collection, Mapping):
+        collection = collection.values()
+
     ret = {}
     cbk = pyd.iteratee(iteratee)
 

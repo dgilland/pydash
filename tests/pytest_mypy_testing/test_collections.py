@@ -95,6 +95,13 @@ def test_mypy_group_by() -> None:
 
 
 @pytest.mark.mypy_testing
+def test_mypy_group_by_mapping_values() -> None:
+    assert_type(_.group_by({"a": 4.2, "b": 6.1}, int), dict[int, list[float]])
+    assert_type(_.group_by({"a": 4.2, "b": 6.1}), dict[t.Any, list[float]])
+    assert_type(_.chain({"a": 4.2, "b": 6.1}).group_by(int).value(), dict[int, list[float]])
+
+
+@pytest.mark.mypy_testing
 def test_mypy_includes() -> None:
     reveal_type(_.includes([1, 2, 3, 4], 2))  # R: builtins.bool
     reveal_type(_.includes([1, 2, 3, 4], 2, from_index=2))  # R: builtins.bool
@@ -122,6 +129,12 @@ def test_mypy_invoke_map_callable_types() -> None:
 def test_mypy_key_by() -> None:
     reveal_type(_.key_by([{"a": 1, "b": 2}, {"a": 3, "b": 4}], "a"))  # R: builtins.dict[Any, Any]
     reveal_type(_.key_by([{"a": 1, "b": 2}, {"a": 3, "b": 4}], lambda d: d["a"]))  # R: builtins.dict[builtins.int, builtins.dict[builtins.str, builtins.int]]
+
+
+@pytest.mark.mypy_testing
+def test_mypy_key_by_mapping_values() -> None:
+    assert_type(_.key_by({"a": 4.2, "b": 6.1}, int), dict[int, float])
+    assert_type(_.chain({"a": 4.2, "b": 6.1}).key_by(int).value(), dict[int, float])
 
 
 @pytest.mark.mypy_testing

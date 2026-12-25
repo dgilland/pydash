@@ -1403,3 +1403,46 @@ def test_sort_by_generic_mapping_values(factory, reverse):
         expected.reverse()
     assert _.sort_by(collection, "score", reverse=reverse) == expected
     assert dict(collection) == source
+
+
+@parametrize("factory", [dict, UserDict, MappingProxyType])
+def test_group_by_mapping_values(factory):
+    source = {"a": {"team": "x", "n": 1}, "b": {"team": "y", "n": 2}, "c": {"team": "x", "n": 3}}
+    collection = factory(source)
+
+    assert _.group_by(collection, "team") == {
+        "x": [{"team": "x", "n": 1}, {"team": "x", "n": 3}],
+        "y": [{"team": "y", "n": 2}],
+    }
+    assert _.group_by(collection, lambda item: item["n"] > 1) == {
+        False: [{"team": "x", "n": 1}],
+        True: [{"team": "y", "n": 2}, {"team": "x", "n": 3}],
+    }
+    assert dict(collection) == source
+
+
+@parametrize("factory", [dict, UserDict, MappingProxyType])
+def test_key_by_mapping_values(factory):
+    source = {"a": {"id": 1, "name": "ann"}, "b": {"id": 2, "name": "bob"}}
+    collection = factory(source)
+
+    assert _.key_by(collection, "id") == {1: source["a"], 2: source["b"]}
+    assert _.key_by(collection, lambda item: item["name"]) == {
+        "ann": source["a"],
+        "bob": source["b"],
+    }
+    assert dict(collection) == source
+
+
+@parametrize("factory", [dict, UserDict, MappingProxyType])
+def test_nest_mapping_values(factory):
+    source = {
+        "a": {"team": "x", "role": "dev"},
+        "b": {"team": "x", "role": "ops"},
+        "c": {"team": "y", "role": "dev"},
+    }
+
+    assert _.nest(factory(source), "team", "role") == {
+        "x": {"dev": [source["a"]], "ops": [source["b"]]},
+        "y": {"dev": [source["c"]]},
+    }
