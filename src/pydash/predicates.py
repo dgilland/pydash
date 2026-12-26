@@ -763,6 +763,10 @@ def is_equal_with(value, other, customizer):
 
     .. versionadded:: 4.0.0
     """
+    return _is_equal_with(value, other, customizer, set())
+
+
+def _is_equal_with(value, other, customizer, seen):
     # If customizer provided, use it for comparison.
     equal = customizer(value, other) if callable(customizer) else None
 
@@ -785,16 +789,27 @@ def is_equal_with(value, other, customizer):
         )
         and len(value) == len(other)
     ):
-        equal = True
-        # Walk a/b to determine equality using customizer.
-        for key, val in iterator(value):
-            if isinstance(other, (list, tuple)) or key in other:
-                equal = is_equal_with(val, other[key], customizer)
-            else:
-                equal = False
+        pair = (id(value), id(other))
 
-            if not equal:
-                break
+        if pair in seen:
+            # This pair of containers is already being compared further up
+            # the call stack, so the values contain matching cycles. Treat
+            # the repeated pair as equal and let the outer comparison check
+            # the remaining values instead of recursing forever.
+            equal = True
+        else:
+            seen.add(pair)
+            equal = True
+
+            # Walk a/b to determine equality using customizer.
+            for key, val in iterator(value):
+                if isinstance(other, (list, tuple)) or key in other:
+                    equal = _is_equal_with(val, other[key], customizer, seen)
+                else:
+                    equal = False
+
+                if not equal:
+                    break
     elif (
         isinstance(value, float)
         and isinstance(other, float)

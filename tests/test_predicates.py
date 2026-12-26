@@ -317,6 +317,32 @@ def test_is_equal_shared_cycle_keeps_comparing_other_values():
     assert _.is_equal([cycle, float("nan")], [cycle, float("nan")]) is True
 
 
+def test_is_equal_independent_cyclic_containers():
+    left = [1]
+    left.append(left)
+    right = [1]
+    right.append(right)
+
+    assert _.is_equal(left, right) is True
+    assert _.is_equal_with(left, right, None) is True
+
+    left_dict = {"value": 1}
+    left_dict["self"] = left_dict
+    right_dict = {"value": 1}
+    right_dict["self"] = right_dict
+
+    assert _.is_equal(left_dict, right_dict) is True
+
+
+def test_is_equal_independent_cycles_keep_comparing_other_values():
+    left = []
+    left.extend([left, 1])
+    right = []
+    right.extend([right, 2])
+
+    assert _.is_equal(left, right) is False
+
+
 @parametrize("value", [[1], {"value": 1}, (1,)])
 def test_is_equal_identical_containers_honor_nested_customizer(value):
     def customizer(left, right):

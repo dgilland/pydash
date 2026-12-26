@@ -923,7 +923,18 @@ def test_pull_at_normalizes_original_indexes(indexes, expected):
     ],
 )
 def test_push(case, expected):
-    assert _.push(*case) == expected
+    assert _.push(*case) is case[0]
+    assert case[0] == expected
+
+
+def test_push_preserves_custom_append():
+    class UpperList(list[str]):
+        def append(self, item):
+            super().append(item.upper())
+
+    values = UpperList(["A"])
+    assert _.push(values, "b", "c") is values
+    assert values == ["A", "B", "C"]
 
 
 @parametrize(
@@ -1709,6 +1720,8 @@ def test_zip_object_deep(case, expected):
         (([1, 2], [3, 4], _.add), [4, 6]),
         (([1, 5], [3, 4], max), [3, 5]),
         (([-1, 2], [3, 4], abs), [1, 2]),
+        ((["a-b", "c_d"], ["-", "_"], _.split), [["a", "b"], ["c", "d"]]),
+        (([1.234, 2.345], [1, 2], _.round_), [1.2, 2.35]),
     ],
 )
 def test_zip_with(case, expected):
