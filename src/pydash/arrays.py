@@ -2127,6 +2127,11 @@ def take_right(array: t.Sequence[T], n: int = 1) -> t.Sequence[T]:
     .. versionchanged:: 3.0.0
         Made ``n`` default to ``1``.
     """
+    # Avoid materializing all (index, value) pairs for a fixed-size suffix.
+    # Subclasses may customize iteration, so keep their existing behavior.
+    if type(array) in (list, tuple, str) and type(n) is int:
+        return array[-n:] if n > 0 else array[:0]
+
     length = len(array)
     return take_right_while(array, lambda _, index: (length - index) <= n)
 
