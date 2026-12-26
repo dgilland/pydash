@@ -836,6 +836,15 @@ def test_variance_with_overflowing_squared_deviation():
     assert _.variance(iter([0.0, 0.0, 0.0, 2e154])) == pytest.approx(7.5e307)
 
 
+@parametrize("offset", [1e16, -1e16])
+@parametrize(
+    "function,expected", [(_.variance, 1.0), (_.std_deviation, 1.0), (_.zscore, [-1.0, 1.0])]
+)
+def test_centered_statistics_with_adjacent_floats(offset, function, expected):
+    values = [offset, math.nextafter(offset, math.inf)]
+    assert function(iter(values)) == expected
+
+
 @parametrize(
     "case,expected",
     [

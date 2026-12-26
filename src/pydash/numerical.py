@@ -1331,9 +1331,8 @@ def variance(array):
     elif isinstance(array, Iterator) or not isinstance(array, Sized):
         array = list(array)
 
-    if len(array) > 0 and all(isinstance(value, int) for value in array):
-        offset = next(iter(array))
-        array = [value - offset for value in array]
+    if len(array) > 0:
+        array = _center_values(array)
 
     avg = mean(array)
 
@@ -1408,9 +1407,8 @@ def zscore(collection, iteratee=None):
     .. versionadded:: 2.1.0
     """
     array = pyd.map_(collection, iteratee)
-    if array and all(isinstance(item, int) for item in array):
-        offset = array[0]
-        array = [item - offset for item in array]
+    if array:
+        array = _center_values(array)
     avg = mean(array)
     sig = std_deviation(array)
 
@@ -1439,6 +1437,19 @@ def zscore(collection, iteratee=None):
 #
 # Utility methods not a part of the main API
 #
+
+
+def _center_values(values):
+    offset = next(iter(values))
+    if isinstance(offset, int) and all(isinstance(value, int) for value in values):
+        return [value - offset for value in values]
+    if type(offset) is float and all(type(value) is float for value in values):
+        # Use a small origin so that the mean can lie between adjacent inputs.
+        # Keep the original values if shifting itself overflows or is non-finite.
+        shifted = [value - offset for value in values]
+        if all(map(math.isfinite, shifted)):
+            return shifted
+    return values
 
 
 def call_math_operator(value1, value2, op, default):

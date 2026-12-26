@@ -1563,7 +1563,7 @@ class AllFuncs:
     def reject(self, predicate=None):
         return self._wrap(pyd.reject)(predicate)
 
-    def sample(self: "Chain[t.Sequence[T]]") -> "Chain[T]":
+    def sample(self: "Chain[t.Sequence[T]]") -> "Chain[t.Union[T, None]]":
         return self._wrap(pyd.sample)()
 
     def sample_size(
