@@ -123,3 +123,4 @@ Contributors
 - togetstar, `togetstar@github <https://github.com/togetstar>`_
 - Chorispora, `Chorispora@github <https://github.com/Chorispora>`_
 - Haider Ali, `bulbshalb23@github <https://github.com/bulbshalb23>`_
+- Salaheddine Naslouby, `naslouby-salahe@github <https://github.com/naslouby-salahe>`_

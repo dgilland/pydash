@@ -1301,6 +1301,20 @@ def test_sort_by_none_keys_sort_like_order_by():
     assert _.chain(items).sort_by("x").value() == _.sort_by(items, "x")
 
 
+def test_sort_keys_with_non_boolean_comparison_results():
+    # Like NumPy scalars, these keys return truth values that cannot be subtracted.
+    class Scalar(int):
+        def __lt__(self, other):
+            return [True] if int(self) < int(other) else []
+
+        def __gt__(self, other):
+            return [True] if int(self) > int(other) else []
+
+    items = [{"x": Scalar(2)}, {"x": Scalar(1), "id": 1}, {"x": Scalar(1), "id": 2}]
+    assert _.sort_by(items, "x") == [items[1], items[2], items[0]]
+    assert _.order_by(items, ["x"], ["desc"]) == items
+
+
 def test_sort_by_calls_iteratee_once_per_value():
     calls = []
 
