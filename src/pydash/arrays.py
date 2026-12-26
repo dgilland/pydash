@@ -7,6 +7,7 @@ Functions that operate on lists.
 from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
+from collections import deque
 from collections.abc import Iterable, Iterator, Mapping, Sequence, Sized
 from functools import cmp_to_key
 import math
@@ -130,6 +131,8 @@ def chunk(array: t.Sequence[T], size: int = 1) -> t.List[t.Sequence[T]]:
     # Lodash returns [] when size < 1; avoid ZeroDivisionError on size=0.
     if size < 1:
         return []
+    if isinstance(array, deque):
+        array = list(array)
     chunks = (len(array) + size - 1) // size
     return [array[i * size : (i + 1) * size] for i in range(chunks)]
 
@@ -341,7 +344,7 @@ def drop(array: t.Sequence[T], n: int = 1) -> t.List[T]:
     .. versionchanged:: 3.0.0
         Made ``n`` default to ``1``.
     """
-    return drop_while(array, lambda _, index: index < n)
+    return drop_while(array, lambda _, index: index + 1 <= n)
 
 
 def drop_right(array: t.Sequence[T], n: int = 1) -> t.List[T]:
@@ -2104,7 +2107,7 @@ def take(array: t.Sequence[T], n: int = 1) -> t.Sequence[T]:
     .. versionchanged:: 3.0.0
         Made ``n`` default to ``1``.
     """
-    return take_while(array, lambda _, index: index < n)
+    return take_while(array, lambda _, index: index + 1 <= n)
 
 
 def take_right(array: t.Sequence[T], n: int = 1) -> t.Sequence[T]:
@@ -2128,6 +2131,11 @@ def take_right(array: t.Sequence[T], n: int = 1) -> t.Sequence[T]:
     .. versionchanged:: 3.0.0
         Made ``n`` default to ``1``.
     """
+    # Avoid materializing all (index, value) pairs for a fixed-size suffix.
+    # Subclasses may customize iteration, so keep their existing behavior.
+    if type(array) in (list, tuple, str) and type(n) is int:
+        return array[-n:] if n > 0 else array[:0]
+
     length = len(array)
     return take_right_while(array, lambda _, index: (length - index) <= n)
 

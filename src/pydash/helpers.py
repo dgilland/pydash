@@ -301,7 +301,7 @@ def cmp(a, b):  # pragma: no cover
         return -1
     elif b is None:
         return 1
-    return (a > b) - (a < b)
+    return bool(a > b) - bool(a < b)
 
 
 def parse_iteratee(iteratee_keyword, *args, **kwargs):
