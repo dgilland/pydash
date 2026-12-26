@@ -1161,6 +1161,10 @@ def result(obj, key, default=None):
         True
         >>> result({"a": 1, "b": lambda: 2}, "c", default=False)
         False
+        >>> result({"a": [{"b": {"c": lambda: 3}}]}, "a[0].b.c")
+        3
+        >>> result({"a": lambda: {"b": 1}}, "a.b")
+        1
 
     .. versionadded:: 1.0.0
 
@@ -1170,10 +1174,35 @@ def result(obj, key, default=None):
     if not obj:
         return default
 
-    ret = base_get(obj, key, default=default)
+    # A key that is present as-is, such as a dotted key in a dict, wins over reading
+    # it as a deep path, as in ``get``'s lodash counterpart. Only when there is no
+    # such key is `key` resolved as a path, so ``result(obj, "a[0].b.c")`` and
+    # ``result(obj, ["a", 0, "b", "c"])`` work like ``get``.
+    sentinel = object()
+    try:
+        ret = base_get(obj, key, default=sentinel)
+    except TypeError:
+        # An unhashable key, such as a list path, cannot be a literal key.
+        ret = sentinel
 
-    if callable(ret):
-        ret = ret()
+    if ret is not sentinel:
+        return ret() if callable(ret) else ret
+
+    # Resolve the path a step at a time, invoking a callable at every step as
+    # lodash's ``result`` does, not just at the end: the value a function
+    # returns is what the rest of the path is read from. An empty path
+    # resolves to nothing, so it gives `default` rather than `obj` itself.
+    path = to_path(key)
+    if not path:
+        return default() if callable(default) else default
+
+    ret = obj
+    for path_key in path:
+        ret = base_get(ret, path_key, default=sentinel)
+        if ret is sentinel:
+            return default() if callable(default) else default
+        if callable(ret):
+            ret = ret()
 
     return ret
 

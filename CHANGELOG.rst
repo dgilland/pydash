@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Resolve a deep path in ``result``, as ``get`` does, instead of only looking up a single key. ``result({"a": [{"b": {"c": lambda: 3}}]}, "a[0].b.c")`` returned ``None`` instead of ``3``, and a list path such as ``["a", 0, "b", "c"]`` raised ``TypeError``. A key that is present as-is, such as a dotted dict key, still wins over reading it as a path. A callable is invoked at every step of the path, as in lodash, so ``result({"a": lambda: {"b": 1}}, "a.b")`` is ``1``, and an empty path gives the default instead of the object itself.
 - Remove the requested items when ``omit`` or ``omit_by`` is given several paths into the same nested list. Each removal shifted the indexes of the next one, so ``omit({"a": [1, 2, 3]}, "a[0]", "a[1]")`` returned ``{"a": [2]}`` instead of ``{"a": [3]}``.
 - Insert a replacement as it is in ``replace``, ``replace_start`` and ``replace_end`` when ``pattern`` is escaped. Its backslashes were read as regular expression escapes, so ``replace("a/b", "/", "\\")`` raised ``re.error``. Pass ``escape=False`` or a compiled pattern to use escapes and group references.
 - Report the signed infinity for a downward vertical line in ``slope`` and ``NaN`` for identical points, instead of ``inf`` for every pair of points that share an x coordinate. ``slope((0, 10), (0, 0))`` returned ``inf`` and ``slope((1, 1), (1, 1))`` returned ``inf`` instead of ``nan``.
