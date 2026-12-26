@@ -782,6 +782,17 @@ def test_range_large_integer_stop_is_lazy(func, stop):
         (({"a": {"b": 2}}, "a.c", "default"), "default"),
         (({"a": {"b": 2}}, "a.c", lambda: "default"), "default"),
         (({"a.b": lambda: 1, "a": {"b": 2}}, "a.b"), 1),
+        # A callable is invoked at every step of the path, as in lodash, so
+        # the rest of the path is read from what it returns.
+        (({"a": lambda: {"b": 1}}, "a.b"), 1),
+        (({"a": lambda: {"b": lambda: 2}}, "a.b"), 2),
+        (({"a": lambda: [{"b": 3}]}, ["a", 0, "b"]), 3),
+        (({"a": lambda: {}}, "a.b", "default"), "default"),
+        # An empty path resolves to nothing, so it gives the default rather
+        # than the object itself, unless "" is a literal key.
+        (({"a": 1}, [], "default"), "default"),
+        (({"a": 1}, "", "default"), "default"),
+        (({"": lambda: 5}, ""), 5),
     ],
 )
 def test_result(case, expected):

@@ -1163,6 +1163,8 @@ def result(obj, key, default=None):
         False
         >>> result({"a": [{"b": {"c": lambda: 3}}]}, "a[0].b.c")
         3
+        >>> result({"a": lambda: {"b": 1}}, "a.b")
+        1
 
     .. versionadded:: 1.0.0
 
@@ -1183,11 +1185,24 @@ def result(obj, key, default=None):
         # An unhashable key, such as a list path, cannot be a literal key.
         ret = sentinel
 
-    if ret is sentinel:
-        ret = pyd.get(obj, key, default=default)
+    if ret is not sentinel:
+        return ret() if callable(ret) else ret
 
-    if callable(ret):
-        ret = ret()
+    # Resolve the path a step at a time, invoking a callable at every step as
+    # lodash's ``result`` does, not just at the end: the value a function
+    # returns is what the rest of the path is read from. An empty path
+    # resolves to nothing, so it gives `default` rather than `obj` itself.
+    path = to_path(key)
+    if not path:
+        return default() if callable(default) else default
+
+    ret = obj
+    for path_key in path:
+        ret = base_get(ret, path_key, default=sentinel)
+        if ret is sentinel:
+            return default() if callable(default) else default
+        if callable(ret):
+            ret = ret()
 
     return ret
 
