@@ -1514,8 +1514,8 @@ def replace(  # noqa: PLR0917
         escape: Whether to escape `pattern` when searching. This is needed if a
             literal replacement is desired when `pattern` may contain special regular expression
             characters. Defaults to ``True``.
-        from_start: Whether to limit replacement to start of string.
-        from_end: Whether to limit replacement to end of string.
+        from_start: Whether to replace at most one match at the start of the string.
+        from_end: Whether to replace at most one match at the end of the string.
 
     Returns:
         Replaced string.
@@ -1582,6 +1582,8 @@ def replace(  # noqa: PLR0917
         if from_end:
             pattern += r"\Z"
         pat = re.compile(pattern, flags=pat.flags)
+        # An empty and a nonempty match can share the same boundary.
+        count = 1 if count >= 0 else count
 
     return pat.sub(repl, text, count=count)
 
