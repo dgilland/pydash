@@ -1161,6 +1161,8 @@ def result(obj, key, default=None):
         True
         >>> result({"a": 1, "b": lambda: 2}, "c", default=False)
         False
+        >>> result({"a": [{"b": {"c": lambda: 3}}]}, "a[0].b.c")
+        3
 
     .. versionadded:: 1.0.0
 
@@ -1170,7 +1172,19 @@ def result(obj, key, default=None):
     if not obj:
         return default
 
-    ret = base_get(obj, key, default=default)
+    # A key that is present as-is, such as a dotted key in a dict, wins over reading
+    # it as a deep path, as in ``get``'s lodash counterpart. Only when there is no
+    # such key is `key` resolved as a path, so ``result(obj, "a[0].b.c")`` and
+    # ``result(obj, ["a", 0, "b", "c"])`` work like ``get``.
+    sentinel = object()
+    try:
+        ret = base_get(obj, key, default=sentinel)
+    except TypeError:
+        # An unhashable key, such as a list path, cannot be a literal key.
+        ret = sentinel
+
+    if ret is sentinel:
+        ret = pyd.get(obj, key, default=default)
 
     if callable(ret):
         ret = ret()

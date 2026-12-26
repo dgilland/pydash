@@ -776,6 +776,12 @@ def test_range_large_integer_stop_is_lazy(func, stop):
         (({"cheese": "crumpets", "stuff": lambda: "nonsense"}, "foo"), None),
         ((False, "foo"), None),
         ((False, "foo", "default"), "default"),
+        (({"a": [{"b": {"c1": 3, "c2": lambda: 4}}]}, "a[0].b.c1"), 3),
+        (({"a": [{"b": {"c1": 3, "c2": lambda: 4}}]}, "a[0].b.c2"), 4),
+        (({"a": [{"b": {"c1": 3, "c2": lambda: 4}}]}, ["a", 0, "b", "c2"]), 4),
+        (({"a": {"b": 2}}, "a.c", "default"), "default"),
+        (({"a": {"b": 2}}, "a.c", lambda: "default"), "default"),
+        (({"a.b": lambda: 1, "a": {"b": 2}}, "a.b"), 1),
     ],
 )
 def test_result(case, expected):
