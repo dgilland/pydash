@@ -18,7 +18,7 @@ import typing as t
 
 import pydash as pyd
 
-from .helpers import callit, cmp, getargcount, iterator, iteriteratee
+from .helpers import _getargcount, callit, cmp, getargcount, iterator, iteriteratee
 from .types import IterateeObjT, PathT
 
 
@@ -1743,6 +1743,9 @@ def reduce_right(collection, iteratee=None, accumulator=None):
 
 def _reducer_argcount(iteratee: t.Callable[..., t.Any]) -> int:
     """Return how many arguments a reduce iteratee is called with."""
+    if inspect.isfunction(iteratee):
+        # A plain function's `_argcount` is about elements, so count its real parameters.
+        return _getargcount(iteratee, maxargs=3)
     if not isinstance(iteratee, BuiltinFunctionType):
         return getargcount(iteratee, maxargs=3)
     # Builtins like operator.add need the accumulator and the value, while unary ones like
@@ -2121,7 +2124,7 @@ def reject(collection, predicate=None):
     return [value for is_true, value, _, _ in iteriteratee(collection, predicate) if not is_true]
 
 
-def sample(collection: t.Sequence[T]) -> T:
+def sample(collection: t.Sequence[T]) -> t.Union[T, None]:
     """
     Retrieves a random element from a given `collection`.
 
@@ -2129,13 +2132,14 @@ def sample(collection: t.Sequence[T]) -> T:
         collection: Collection to iterate over.
 
     Returns:
-        Random element from the given collection.
+        Random element from the given collection, or ``None`` if the collection is empty.
 
     Example:
 
         >>> items = [1, 2, 3, 4, 5]
         >>> results = sample(items)
         >>> assert results in items
+        >>> sample([])
 
     .. versionadded:: 1.0.0
 
@@ -2143,6 +2147,9 @@ def sample(collection: t.Sequence[T]) -> T:
         Moved multiple samples functionality to :func:`sample_size`. This
         function now only returns a single random sample.
     """
+    if len(collection) == 0:
+        return None
+
     return random.choice(collection)
 
 

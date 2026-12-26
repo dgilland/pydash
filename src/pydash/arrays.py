@@ -1487,8 +1487,13 @@ def push(array: t.List[T], *items: T2) -> t.List[t.Union[T, T2]]:
     .. versionchanged:: 4.0.0
         Removed alias ``append``.
     """
-    for item in items:
-        array.append(item)  # type: ignore
+    if type(array) is list:
+        array.extend(items)  # type: ignore
+    else:
+        # Preserve custom append behavior on list subclasses.
+        for item in items:
+            array.append(item)  # type: ignore
+
     return array  # type: ignore
 
 
