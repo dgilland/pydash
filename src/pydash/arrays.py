@@ -344,7 +344,7 @@ def drop(array: t.Sequence[T], n: int = 1) -> t.List[T]:
     .. versionchanged:: 3.0.0
         Made ``n`` default to ``1``.
     """
-    return drop_while(array, lambda _, index: index < n)
+    return drop_while(array, lambda _, index: index + 1 <= n)
 
 
 def drop_right(array: t.Sequence[T], n: int = 1) -> t.List[T]:
@@ -2103,7 +2103,7 @@ def take(array: t.Sequence[T], n: int = 1) -> t.Sequence[T]:
     .. versionchanged:: 3.0.0
         Made ``n`` default to ``1``.
     """
-    return take_while(array, lambda _, index: index < n)
+    return take_while(array, lambda _, index: index + 1 <= n)
 
 
 def take_right(array: t.Sequence[T], n: int = 1) -> t.Sequence[T]:
