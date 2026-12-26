@@ -915,6 +915,23 @@ def test_replace_end_before_final_newline():
     assert _.replace_end("foo\n", "\n", "X") == "fooX"
 
 
+def test_replace_end_skips_empty_match_after_suffix():
+    pattern = re.compile(r"\s*")
+    assert _.replace_end("hello   ", pattern, "!") == "hello!"
+    assert _.replace_end("hello", pattern, "!") == "hello!"
+
+
+def test_replace_start_uses_only_the_first_match_at_the_prefix():
+    assert _.replace_start("hello", r"(?=hello)|hello", "!", escape=False) == "!hello"
+
+
+def test_replace_boundary_count_with_optional_match():
+    pattern = re.compile(r"\d*")
+    assert _.replace("42", pattern, "!", from_end=True, count=2) == "!"
+    assert _.replace("42", pattern, "!", from_end=True, count=-1) == "42"
+    assert _.replace("42", pattern, "!") == "!!"
+
+
 @parametrize("compile_pattern", [str, re.compile])
 def test_replace_multiline_string_boundaries(compile_pattern):
     pattern = compile_pattern("(?m)foo")
