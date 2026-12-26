@@ -119,3 +119,4 @@ Contributors
 - Jivhesh, `Jivhesh@github <https://github.com/Jivhesh>`_
 - Ishaan3H, `Ishaan3H@github <https://github.com/Ishaan3H>`_
 - tm-droid, `tm-droid@github <https://github.com/tm-droid>`_
+- SleepyBeethoven, `SleepyBeethoven@github <https://github.com/SleepyBeethoven>`_

@@ -7,6 +7,7 @@ Functions that operate on lists.
 from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
+from collections import deque
 from collections.abc import Iterable, Iterator, Mapping, Sequence, Sized
 from functools import cmp_to_key
 import math
@@ -130,6 +131,8 @@ def chunk(array: t.Sequence[T], size: int = 1) -> t.List[t.Sequence[T]]:
     # Lodash returns [] when size < 1; avoid ZeroDivisionError on size=0.
     if size < 1:
         return []
+    if isinstance(array, deque):
+        array = list(array)
     chunks = (len(array) + size - 1) // size
     return [array[i * size : (i + 1) * size] for i in range(chunks)]
 

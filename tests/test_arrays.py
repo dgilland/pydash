@@ -1,4 +1,5 @@
 from bisect import bisect_left, bisect_right
+from collections import deque
 import math
 import sys
 import typing as t
@@ -33,10 +34,24 @@ class FalseList(list[t.Any]):
         (([1, 2, 3, 4, 5], 0), []),
         (([1, 2, 3], -1), []),
         (([], 0), []),
+        (((1, 2, 3), 2), [(1, 2), (3,)]),
+        ((deque(), 2), []),
+        ((deque([1, 2]),), [[1], [2]]),
+        ((deque([1, 2]), 0), []),
+        ((deque([1, 2]), -1), []),
+        ((deque([1, 2]), 10**400), [[1, 2]]),
     ],
 )
 def test_chunk(case, expected):
     assert _.chunk(*case) == expected
+
+
+def test_chunk_bounded_deque():
+    queue = deque([3, 1, 4, 1, 5], maxlen=5)
+
+    assert _.chunk(queue, 2) == [[3, 1], [4, 1], [5]]
+    assert list(queue) == [3, 1, 4, 1, 5]
+    assert queue.maxlen == 5
 
 
 @parametrize(
