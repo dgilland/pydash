@@ -1305,10 +1305,29 @@ def test_take_while(case, expected):
         (([1, 2, 3, 4, 5], 2), [4, 5]),
         (([1, 2, 3, 4, 5], 5), [1, 2, 3, 4, 5]),
         (([1, 2, 3, 4, 5], 6), [1, 2, 3, 4, 5]),
+        (([],), []),
+        (([1, 2], 0), []),
+        (([1, 2], -1), []),
+        (((1, 2, 3), 2), (2, 3)),
+        (("abc", 2), "bc"),
+        (([1, 2, 3], 1.5), [3]),
     ],
 )
 def test_take_right(case, expected):
     assert _.take_right(*case) == expected
+
+
+def test_take_right_returns_a_copy_for_oversized_count():
+    values = [1, 2]
+    assert _.take_right(values, 3) is not values
+
+
+def test_take_right_respects_custom_iteration():
+    class ShortList(list):
+        def __iter__(self):
+            return iter(self[:-1])
+
+    assert _.take_right(ShortList([1, 2, 3]), 1) == []
 
 
 @parametrize(
