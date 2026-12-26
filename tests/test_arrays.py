@@ -908,7 +908,18 @@ def test_pull_at_normalizes_original_indexes(indexes, expected):
     ],
 )
 def test_push(case, expected):
-    assert _.push(*case) == expected
+    assert _.push(*case) is case[0]
+    assert case[0] == expected
+
+
+def test_push_preserves_custom_append():
+    class UpperList(list[str]):
+        def append(self, item):
+            super().append(item.upper())
+
+    values = UpperList(["A"])
+    assert _.push(values, "b", "c") is values
+    assert values == ["A", "B", "C"]
 
 
 @parametrize(
