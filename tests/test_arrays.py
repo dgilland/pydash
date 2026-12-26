@@ -1694,6 +1694,8 @@ def test_zip_object_deep(case, expected):
         (([1, 2], [3, 4], _.add), [4, 6]),
         (([1, 5], [3, 4], max), [3, 5]),
         (([-1, 2], [3, 4], abs), [1, 2]),
+        ((["a-b", "c_d"], ["-", "_"], _.split), [["a", "b"], ["c", "d"]]),
+        (([1.234, 2.345], [1, 2], _.round_), [1.2, 2.35]),
     ],
 )
 def test_zip_with(case, expected):

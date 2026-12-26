@@ -435,6 +435,32 @@ def test_map_(case, expected, sort_results):
     assert actual == expected
 
 
+@parametrize(
+    "func,values,expected",
+    [
+        (_.capitalize, ["FOO", "BAR"], ["Foo", "Bar"]),
+        (_.number_format, [1234, 5678], ["1,234", "5,678"]),
+        (_.pascal_case, ["FOO BAR", "BAR BAZ"], ["FooBar", "BarBaz"]),
+        (_.parse_int, ["10", "10", "10"], [10, 10, 10]),
+        (_.quote, ["a", "b"], ['"a"', '"b"']),
+        (_.slugify, ["Foo Bar", "Bar Baz"], ["foo-bar", "bar-baz"]),
+        (_.split, ["a b", "c d"], [["a", "b"], ["c", "d"]]),
+        (_.to_boolean, ["true", "false"], [True, False]),
+        (_.to_list, ["ab", "cd"], [["a", "b"], ["c", "d"]]),
+        (_.to_number, ["1.55", "2.55"], [2.0, 3.0]),
+        (_.trim, [" a ", " b "], ["a", "b"]),
+        (_.trim_end, [" a ", " b "], [" a", " b"]),
+        (_.trim_start, [" a ", " b "], ["a ", "b "]),
+        (_.truncate, ["a" * 31, "b"], ["a" * 27 + "...", "b"]),
+        (_.unquote, ['"a"', "1b1"], ["a", "1b1"]),
+        (_.words, ["a b", "c d"], [["a", "b"], ["c", "d"]]),
+    ],
+)
+def test_map_passes_only_the_element_to_functions_with_options(func, values, expected):
+    assert _.map_(values, func) == expected
+    assert _.map_values(dict(zip("xyz", values)), func) == dict(zip("xyz", expected))
+
+
 def test_map_using_class_instance_method_with_kwargs():
     class Thing:
         def double(self, value, **kwargs):

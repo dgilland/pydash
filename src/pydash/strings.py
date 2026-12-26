@@ -479,6 +479,10 @@ def capitalize(text: t.Any, strict: bool = True) -> str:
     return text.capitalize() if strict else text[:1].upper() + text[1:]
 
 
+# As an iteratee, take only the element and not its index.
+capitalize._argcount = 1  # type: ignore[attr-defined]
+
+
 def chars(text: t.Any) -> t.List[str]:
     """
     Split `text` into a list of single characters.
@@ -1071,6 +1075,10 @@ def number_format(
     return text
 
 
+# As an iteratee, take only the element and not its index.
+number_format._argcount = 1  # type: ignore[attr-defined]
+
+
 def pad(text: t.Any, length: int, chars: t.Any = " ") -> str:
     """
     Pads `text` on the left and right sides if it is shorter than the given padding length. The
@@ -1227,6 +1235,10 @@ def pascal_case(text: t.Any, strict: bool = True) -> str:
     return capitalize(camel_case(text), strict=False)
 
 
+# As an iteratee, take only the element and not its index.
+pascal_case._argcount = 1  # type: ignore[attr-defined]
+
+
 def predecessor(char: t.Any) -> str:
     """
     Return the predecessor character of `char`.
@@ -1334,6 +1346,10 @@ def quote(text: t.Any, quote_char: t.Any = '"') -> str:
     .. versionadded:: 2.4.0
     """
     return surround(text, quote_char)
+
+
+# As an iteratee, take only the element and not its index.
+quote._argcount = 1  # type: ignore[attr-defined]
 
 
 def reg_exp_js_match(text: t.Any, reg_exp: str) -> t.List[str]:
@@ -1775,6 +1791,10 @@ def slugify(text: t.Any, separator: str = "-") -> str:
     return separator_case(normalized, separator)
 
 
+# As an iteratee, take only the element and not its index.
+slugify._argcount = 1  # type: ignore[attr-defined]
+
+
 def snake_case(text: t.Any) -> str:
     """
     Converts `text` to snake case.
@@ -1838,6 +1858,10 @@ def split(text: t.Any, separator: t.Union[str, Unset, None] = UNSET) -> t.List[s
         ret = chars(text)
 
     return ret
+
+
+# As an iteratee, take only the element and not its index.
+split._argcount = 1  # type: ignore[attr-defined]
 
 
 def start_case(text: t.Any) -> str:
@@ -2175,6 +2199,10 @@ def trim(text: t.Any, chars: t.Union[str, None] = None) -> str:
     return text.strip(chars)
 
 
+# As an iteratee, take only the element and not its index.
+trim._argcount = 1  # type: ignore[attr-defined]
+
+
 def trim_end(text: t.Any, chars: t.Union[str, None] = None) -> str:
     r"""
     Removes trailing whitespace or specified characters from `text`.
@@ -2200,6 +2228,10 @@ def trim_end(text: t.Any, chars: t.Union[str, None] = None) -> str:
     return text.rstrip(chars)
 
 
+# As an iteratee, take only the element and not its index.
+trim_end._argcount = 1  # type: ignore[attr-defined]
+
+
 def trim_start(text: t.Any, chars: t.Union[str, None] = None) -> str:
     r"""
     Removes leading  whitespace or specified characters from `text`.
@@ -2223,6 +2255,10 @@ def trim_start(text: t.Any, chars: t.Union[str, None] = None) -> str:
     """
     text = pyd.to_string(text)
     return text.lstrip(chars)
+
+
+# As an iteratee, take only the element and not its index.
+trim_start._argcount = 1  # type: ignore[attr-defined]
 
 
 def truncate(
@@ -2289,6 +2325,10 @@ def truncate(
                     trunc_len = match.start()
 
     return text[:trunc_len] + omission
+
+
+# As an iteratee, take only the element and not its index.
+truncate._argcount = 1  # type: ignore[attr-defined]
 
 
 def unescape(text: t.Any) -> str:
@@ -2407,6 +2447,10 @@ def unquote(text: t.Any, quote_char: t.Any = '"') -> str:
     return text
 
 
+# As an iteratee, take only the element and not its index.
+unquote._argcount = 1  # type: ignore[attr-defined]
+
+
 def url(*paths: t.Any, **params: t.Any) -> str:
     """
     Combines a series of URL paths into a single URL. Optionally, pass in keyword arguments to
@@ -2499,6 +2543,10 @@ def words(text: t.Any, pattern: t.Union[str, None] = None) -> t.List[str]:
     else:
         reg_exp = JSRegExp(pattern)
     return reg_exp.find(text)
+
+
+# As an iteratee, take only the element and not its index.
+words._argcount = 1  # type: ignore[attr-defined]
 
 
 #

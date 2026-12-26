@@ -1772,6 +1772,10 @@ def parse_int(value: t.Any, radix: t.Union[int, None] = None) -> t.Union[int, No
     return parsed
 
 
+# As an iteratee, take only the element and not its index.
+parse_int._argcount = 1  # type: ignore[attr-defined]
+
+
 def _is_int(value: str, radix: int) -> bool:
     try:
         int(value, radix)
@@ -2064,6 +2068,10 @@ def to_boolean(
     return value
 
 
+# As an iteratee, take only the element and not its index.
+to_boolean._argcount = 1  # type: ignore[attr-defined]
+
+
 @t.overload
 def to_dict(obj: t.Mapping[T, T2]) -> t.Dict[T, T2]: ...
 
@@ -2238,6 +2246,10 @@ def to_list(obj, split_strings=True):
         return list(iterator)
 
 
+# As an iteratee, take only the element and not its index.
+to_list._argcount = 1  # type: ignore[attr-defined]
+
+
 def to_number(obj: t.Any, precision: int = 0) -> t.Union[float, None]:
     """
     Convert `obj` to a number. All numbers are returned as ``float``. If precision is negative,
@@ -2271,6 +2283,10 @@ def to_number(obj: t.Any, precision: int = 0) -> t.Union[float, None]:
         num = None
 
     return num
+
+
+# As an iteratee, take only the element and not its index.
+to_number._argcount = 1  # type: ignore[attr-defined]
 
 
 @t.overload
