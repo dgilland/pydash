@@ -596,7 +596,14 @@ def test_pad_large_integer_width_with_empty_padding(text, padding):
     assert _.pad(text, 10**400, padding) == text
 
 
-@parametrize("case,expected", [(("abc", 5.5, "xy"), "xabcxy"), ((None, 2.5, "_"), "___")])
+@parametrize(
+    "case,expected",
+    [
+        (("abc", 5.5, "xy"), "xabcxy"),
+        ((None, 2.5, "_"), "___"),
+        (("abc", Decimal("5.5"), "xy"), "xabcxy"),
+    ],
+)
 def test_pad_fractional_width(case, expected):
     assert _.pad(*case) == expected
 
@@ -636,6 +643,32 @@ def test_pad_start(case, expected):
     ],
 )
 def test_pad_end(case, expected):
+    assert _.pad_end(*case) == expected
+
+
+@parametrize(
+    "case,expected",
+    [
+        (("abc", 5.5, "xy"), "yxyabc"),
+        (("abc", 5.1), "   abc"),
+        ((None, 2.5, "_"), "___"),
+        (("abc", Decimal("5.5"), "xy"), "yxyabc"),
+    ],
+)
+def test_pad_start_fractional_width(case, expected):
+    assert _.pad_start(*case) == expected
+
+
+@parametrize(
+    "case,expected",
+    [
+        (("abc", 5.5, "xy"), "abcxyx"),
+        (("abc", 5.1), "abc   "),
+        ((None, 2.5, "_"), "___"),
+        (("abc", Decimal("5.5"), "xy"), "abcxyx"),
+    ],
+)
+def test_pad_end_fractional_width(case, expected):
     assert _.pad_end(*case) == expected
 
 
