@@ -1234,6 +1234,29 @@ def test_splice(case, expected, after):
     assert array == after
 
 
+def test_splice_batch_keeps_references():
+    first, middle, last = object(), object(), object()
+    values = [first, middle, last]
+    items = [object() for _ in range(32)]
+    assert _.splice(values, 1, 1, *items) == [middle]
+    assert values == [first, *items, last]
+
+
+def test_splice_preserves_custom_mutations():
+    class UpperList(list[str]):
+        def __delitem__(self, index):
+            self.deleted = index
+            super().__delitem__(index)
+
+        def insert(self, index, item):
+            super().insert(index, item.upper())
+
+    values = UpperList(["A", "B", "C"])
+    assert _.splice(values, 1, 1, "d", "e") == ["B"]
+    assert values.deleted == slice(1, 2)
+    assert values == ["A", "D", "E", "C"]
+
+
 @parametrize(
     "case,expected",
     [

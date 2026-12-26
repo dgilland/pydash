@@ -2021,10 +2021,14 @@ def splice(
         array = list(array)  # type: ignore
 
     removed = array[start : start + count]
-    del array[start : start + count]
-
-    for item in reverse(items):
-        array.insert(start, item)
+    if type(array) is list:
+        # Move the tail once for the whole batch, as in unshift().
+        array[start : start + count] = items
+    else:
+        # Preserve custom deletion and insertion on other mutable sequences.
+        del array[start : start + count]
+        for item in reverse(items):
+            array.insert(start, item)
 
     if is_string:
         return "".join(array)  # type: ignore
