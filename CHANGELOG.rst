@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Keep the integer keys of a dict in ``pick`` and ``pick_by``. ``pick({"a": {1: "x"}}, "a.1")`` returned ``{"a": {"1": "x"}}``, and ``"a[1]"`` returned ``{"a": [None, "x"]}``, a list padded up to the key. Both now return ``{"a": {1: "x"}}``.
 - Stop matching an empty property value such as ``[]`` or ``{}`` with ``None``, a string or a number in ``is_match``, ``is_match_with``, ``matches``, ``matches_property`` and object predicates, as in lodash. ``filter_([{"tags": None}, {"tags": []}], {"tags": []})`` returned both records.
 - Sample from the values of a mapping in ``sample`` and ``sample_size``, as ``shuffle`` does, instead of raising ``KeyError`` or ``TypeError``. Sets and other non-sequence iterables are sampled from their elements as well.
 - Speed up ``set_`` and the other path writers. ``constant`` no longer makes each call inspect its signature, and the next container type is read from the path token instead of through ``get``.

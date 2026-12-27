@@ -29,7 +29,7 @@ from .helpers import (
     iteriteratee,
 )
 from .types import IterateeObjT, PathT
-from .utilities import to_path, to_path_tokens
+from .utilities import PathToken, to_path, to_path_tokens
 
 
 if t.TYPE_CHECKING:
@@ -1902,9 +1902,25 @@ def pick_by(obj, iteratee=None):
             if literal_keys:
                 result[path] = value
             else:
-                set_(result, path, value)
+                set_(result, _source_path_tokens(obj, path), value)
 
     return result
+
+
+def _source_path_tokens(obj, path):
+    """
+    Return the tokens of `path` with the keys that :func:`base_get` reads from `obj`, so that
+    setting them keeps an integer key of a mapping instead of making it a string or a list index.
+    """
+    tokens = []
+
+    for token in to_path_tokens(path):
+        if isinstance(obj, Mapping):
+            token = PathToken(base_resolve_key(obj, token.key), default_factory=dict)
+        tokens.append(token)
+        obj = base_get(obj, token.key, default=None)
+
+    return tokens
 
 
 def rename_keys(obj: t.Dict[T, T2], key_map: t.Dict[t.Any, T3]) -> t.Dict[t.Union[T, T3], T2]:

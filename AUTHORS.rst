@@ -127,3 +127,4 @@ Contributors
 - Salaheddine Naslouby, `naslouby-salahe@github <https://github.com/naslouby-salahe>`_
 - lkjsxc, `lkjsxc@github <https://github.com/lkjsxc>`_
 - Ayesha Shafique, `Engineer-Ayesha-Shafique@github <https://github.com/Engineer-Ayesha-Shafique>`_
+- hitanshjain-prog, `hitanshjain-prog@github <https://github.com/hitanshjain-prog>`_
