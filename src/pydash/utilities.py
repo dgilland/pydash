@@ -1550,6 +1550,9 @@ def _maybe_list_index(key):
 
 
 def _to_path_token(key) -> PathToken:
+    if isinstance(key, PathToken):
+        return key
+
     list_index = _maybe_list_index(key)
     if list_index is not None:
         # a negative index cannot grow a list, so a missing container is a dict, as in lodash
