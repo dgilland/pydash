@@ -1902,9 +1902,28 @@ def pick_by(obj, iteratee=None):
             if literal_keys:
                 result[path] = value
             else:
-                set_(result, path, value)
+                set_(result, _with_list_indexes(obj, path), value)
 
     return result
+
+
+def _with_list_indexes(obj, path):
+    """
+    Return `path` with every numeric string that indexes a list of `obj` as an integer, so that
+    setting it creates a list too.
+    """
+    path_keys = []
+    has_index = False
+
+    for token in to_path_tokens(path):
+        key = token.key
+        if isinstance(obj, (list, tuple)) and isinstance(key, str) and key.isdecimal():
+            key = int(key)
+            has_index = True
+        path_keys.append(key)
+        obj = base_get(obj, key, default=None)
+
+    return path_keys if has_index else path
 
 
 def rename_keys(obj: t.Dict[T, T2], key_map: t.Dict[t.Any, T3]) -> t.Dict[t.Union[T, T3], T2]:

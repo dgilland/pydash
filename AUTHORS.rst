@@ -126,3 +126,4 @@ Contributors
 - SleepyBeethoven, `SleepyBeethoven@github <https://github.com/SleepyBeethoven>`_
 - Salaheddine Naslouby, `naslouby-salahe@github <https://github.com/naslouby-salahe>`_
 - lkjsxc, `lkjsxc@github <https://github.com/lkjsxc>`_
+- dchaudhari7177, `dchaudhari7177@github <https://github.com/dchaudhari7177>`_
