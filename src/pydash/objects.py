@@ -1917,6 +1917,9 @@ def _source_path_tokens(obj, path):
     for token in to_path_tokens(path):
         if isinstance(obj, Mapping):
             token = PathToken(base_resolve_key(obj, token.key), default_factory=dict)
+        elif isinstance(obj, (list, tuple)) and isinstance(token.key, str) and token.key.isdecimal():
+            token = PathToken(base_resolve_key(obj, token.key), default_factory=list)
+
         tokens.append(token)
         obj = base_get(obj, token.key, default=None)
 
