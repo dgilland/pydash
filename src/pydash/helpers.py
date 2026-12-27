@@ -227,6 +227,21 @@ def _base_get_dict(obj, key, default=UNSET):
     return value
 
 
+def base_resolve_key(obj, key):
+    """
+    Return the key of `obj` that :func:`base_get` reads for `key`, so that writing and removing act
+    on the same item. A string that is not a key of a mapping reaches its integer key.
+    """
+    if isinstance(obj, Mapping) and isinstance(key, str) and key not in obj:
+        try:
+            int_key = int(key)
+        except ValueError:
+            return key
+        if int_key in obj:
+            return int_key
+    return key
+
+
 def _base_get_item(obj, key, default=UNSET):
     try:
         return obj[key]

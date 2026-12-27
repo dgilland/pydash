@@ -2356,3 +2356,38 @@ def test_deep_clone_customized_attributes_preserve_aliases_and_cycles():
     assert result["first"].count == 10
     assert shared.count == 1
     assert shared.self is shared
+
+
+@parametrize(
+    "obj,path,expected",
+    [
+        ({1: {"x": 0}}, "1.y", {1: {"x": 0, "y": 2}}),
+        ({"a": {1: 5}}, "a.1", {"a": {1: 2}}),
+        ({"a": {1: 5, "1": 6}}, "a.1", {"a": {1: 5, "1": 2}}),
+        ({1: 5}, ["1"], {1: 2}),
+        (UserDict({1: 5}), "1", {1: 2}),
+    ],
+)
+def test_set_writes_to_the_key_that_get_reads(obj, path, expected):
+    assert _.set_(obj, path, 2) == expected
+    assert _.get(obj, path) == 2
+
+
+def test_update_writes_to_the_integer_key_it_read():
+    obj = {"a": {1: 5}}
+
+    assert _.update(obj, "a.1", lambda value: value + 1) == {"a": {1: 6}}
+
+
+@parametrize(
+    "obj,path,expected",
+    [
+        ({1: 5, 2: 6}, "1", {2: 6}),
+        ({"a": {1: 5}}, "a.1", {"a": {}}),
+        ({1: {"b": 5}}, "1.b", {1: {}}),
+    ],
+)
+def test_unset_removes_the_integer_key_that_has_finds(obj, path, expected):
+    assert _.has(obj, path)
+    assert _.unset(obj, path) is True
+    assert obj == expected
