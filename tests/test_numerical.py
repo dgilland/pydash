@@ -694,6 +694,26 @@ def test_std_deviation(case, expected):
 
 
 @parametrize(
+    "case,expected",
+    [
+        ([Decimal("1e200"), Decimal("2e200")], 5e199),
+        ([Decimal("1e-200"), Decimal("2e-200")], 5e-201),
+        ([Decimal("1e20"), Decimal("1e20") + Decimal("1")], 0.5),
+    ],
+)
+def test_std_deviation_decimal_scaling(case, expected):
+    assert _.std_deviation(case) == pytest.approx(expected)
+
+
+def test_std_deviation_decimal_high_precision():
+    with localcontext() as ctx:
+        ctx.prec = 50
+        assert _.std_deviation([Decimal("1e40"), Decimal("1e40") + Decimal("1")]) == pytest.approx(
+            0.5
+        )
+
+
+@parametrize(
     "minuend,subtrahend,expected",
     [
         (10, 4, 6),

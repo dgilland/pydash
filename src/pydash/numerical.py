@@ -1213,21 +1213,24 @@ def std_deviation(array: t.Union[t.Iterable[NumberT], t.Mapping[t.Any, NumberT]]
     elif isinstance(array, Iterator) or not isinstance(array, Sized):
         array = list(array)
 
+    def _is_exact_or_finite(value):
+        return (
+            type(value) is int
+            or (type(value) is float and math.isfinite(value))
+            or (isinstance(value, decimal.Decimal) and value.is_finite())
+        )
+
     try:
         result = math.sqrt(variance(array))
     except OverflowError:
-        if not all(
-            type(value) is int or (type(value) is float and math.isfinite(value)) for value in array
-        ):
+        if not all(_is_exact_or_finite(value) for value in array):
             raise
         result = 0.0
 
-    if result < math.sqrt(sys.float_info.min):
-        if all(
-            type(value) is int or (type(value) is float and math.isfinite(value)) for value in array
-        ):
-            # Shift exactly before scaling so nearby large integers remain distinct. Scaling also
-            # avoids losing tiny deviations when their squares underflow.
+    if result < math.sqrt(sys.float_info.min) or math.isinf(result):
+        if len(array) > 0 and all(_is_exact_or_finite(value) for value in array):
+            # Shift exactly before scaling so nearby large values remain distinct. Scaling also
+            # avoids losing tiny deviations when their squares underflow or overflow float.
             offset = Fraction(next(iter(array)))
             differences = [Fraction(value) - offset for value in array]
             scale = max(abs(value) for value in differences)
