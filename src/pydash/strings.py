@@ -1119,7 +1119,7 @@ def pad(text: t.Any, length: int, chars: t.Any = " ") -> str:
         left_len = width // 2
         right_len = width - left_len
     else:
-        mid = width / 2.0
+        mid = width / 2
         left_len = int(math.floor(mid))
         right_len = int(math.ceil(mid))
     chars = pad_end("", right_len, chars)
@@ -1196,6 +1196,9 @@ def _make_padding(value: t.Any, width: int, *, from_end: bool = False) -> str:
     pattern = pyd.to_string(value)
     if not pattern:
         return ""
+
+    # A fractional width pads to the next whole character, as in ``pad``.
+    width = math.ceil(width)
 
     repeats, remainder = divmod(width, len(pattern))
     padding = pattern * repeats

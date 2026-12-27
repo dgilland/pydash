@@ -729,6 +729,10 @@ def flatten_depth(array: t.Iterable[t.Any], depth: int = 1) -> t.List[t.Any]:
 
     .. versionadded:: 4.0.0
     """
+    if isinstance(depth, float) and math.isfinite(depth):
+        # Like lodash's toInteger, truncate a fractional depth toward zero. Counting
+        # it down would never reach 0, so every level would be flattened.
+        depth = int(depth)
     return list(iterflatten(array, depth=depth))
 
 
