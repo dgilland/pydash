@@ -7,6 +7,7 @@ from collections.abc import Hashable, Iterable, Mapping, MutableMapping, Sequenc
 from decimal import Decimal
 from functools import wraps
 import inspect
+import math
 import operator
 from types import MethodDescriptorType
 import warnings
@@ -171,6 +172,13 @@ def iterator(obj):
         return enumerate(obj)
     else:
         return getattr(obj, "__dict__", {}).items()
+
+
+def base_to_int(value):
+    """Truncate a finite float toward zero, as lodash's ``toInteger`` does for a size or index."""
+    if isinstance(value, float) and math.isfinite(value):
+        return int(value)
+    return value
 
 
 def base_get(obj, key, default=UNSET):

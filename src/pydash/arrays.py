@@ -15,7 +15,7 @@ import typing as t
 
 import pydash as pyd
 
-from .helpers import base_get, iterator, iteriteratee, parse_iteratee
+from .helpers import base_get, base_to_int, iterator, iteriteratee, parse_iteratee
 from .types import IterateeObjT
 
 
@@ -128,6 +128,7 @@ def chunk(array: t.Sequence[T], size: int = 1) -> t.List[t.Sequence[T]]:
 
     .. versionadded:: 1.1.0
     """
+    size = base_to_int(size)
     # Lodash returns [] when size < 1; avoid ZeroDivisionError on size=0.
     if size < 1:
         return []
@@ -539,6 +540,8 @@ def fill(
 
     .. versionadded:: 3.1.0
     """
+    start = base_to_int(start)
+    end = base_to_int(end)
     length = len(array)
 
     if end is None:
@@ -1625,6 +1628,8 @@ def slice_(array: SequenceT, start: int = 0, end: t.Union[int, None] = None) -> 
 
     .. versionadded:: 1.1.0
     """
+    start = base_to_int(start)
+    end = base_to_int(end)
     if end is None:
         end = (start + 1) if start >= 0 else max(0, len(array) + start + 1)
 

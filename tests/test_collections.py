@@ -1526,3 +1526,9 @@ def test_includes_finds_distinct_nan_values():
     assert _.includes({"a": float("nan")}, float("nan")) is True
     assert _.includes(deque([float("nan")]), float("nan")) is True
     assert _.includes([1.0, 2.0], float("nan")) is False
+
+
+@parametrize("n,expected_len", [(0.5, 0), (1.5, 1), (2.5, 2)])
+def test_sample_size_truncates_a_fractional_count(n, expected_len):
+    # lodash: _.sampleSize([1, 2, 3], 2.5) returns two elements
+    assert len(_.sample_size([1, 2, 3], n)) == expected_len

@@ -1113,3 +1113,9 @@ def test_retry_falsey_on_exception(mock_sleep):
         fail()
     assert calls == [("failure", 1), ("failure", 2), ("failure", 3)]
     assert mock_sleep.call_count == 2
+
+
+@pytest.mark.parametrize("n,expected", [(2.5, [0, 1]), (0.5, []), (-1.5, [])])
+def test_times_truncates_a_fractional_count(n, expected):
+    # lodash: _.times(2.5) is [0, 1]
+    assert _.times(n) == expected
