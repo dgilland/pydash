@@ -1345,6 +1345,32 @@ def test_to_list(case, expected):
 
 
 @parametrize("mapping_type", [dict, UserDict, MappingProxyType])
+def test_sample_returns_a_mapping_value(mapping_type):
+    mapping = mapping_type({"a": 1, "b": 2, "c": 3})
+    assert _.sample(mapping) in (1, 2, 3)
+    assert _.sample(mapping_type({})) is None
+
+
+@parametrize("factory", [set, iter])
+def test_sample_accepts_non_sequence_collections(factory):
+    assert _.sample(factory([1, 2, 3])) in (1, 2, 3)
+    assert _.sample(factory([])) is None
+
+
+@parametrize("mapping_type", [dict, UserDict, MappingProxyType])
+def test_sample_size_returns_mapping_values(mapping_type):
+    original = {"a": 1, "b": 1, "c": 2}
+    mapping = mapping_type(original)
+    assert sorted(_.sample_size(mapping, 3)) == [1, 1, 2]
+    assert dict(mapping) == original
+
+
+@parametrize("factory", [set, iter])
+def test_sample_size_accepts_non_sequence_collections(factory):
+    assert sorted(_.sample_size(factory([1, 2, 3]), 3)) == [1, 2, 3]
+
+
+@parametrize("mapping_type", [dict, UserDict, MappingProxyType])
 def test_shuffle_returns_mapping_values(mapping_type):
     original = {"a": 1, "b": 1, "c": 2}
     mapping = mapping_type(original)

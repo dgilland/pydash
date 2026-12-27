@@ -1563,12 +1563,22 @@ class AllFuncs:
     def reject(self, predicate=None):
         return self._wrap(pyd.reject)(predicate)
 
-    def sample(self: "Chain[t.Sequence[T]]") -> "Chain[t.Union[T, None]]":
+    @t.overload
+    def sample(self: "Chain[t.Mapping[t.Any, T]]") -> "Chain[t.Union[T, None]]": ...
+    @t.overload
+    def sample(self: "Chain[t.Iterable[T]]") -> "Chain[t.Union[T, None]]": ...
+    def sample(self):
         return self._wrap(pyd.sample)()
 
+    @t.overload
     def sample_size(
-        self: "Chain[t.Sequence[T]]", n: t.Union[int, None] = None
-    ) -> "Chain[t.List[T]]":
+        self: "Chain[t.Mapping[t.Any, T]]", n: t.Union[int, None] = None
+    ) -> "Chain[t.List[T]]": ...
+    @t.overload
+    def sample_size(
+        self: "Chain[t.Iterable[T]]", n: t.Union[int, None] = None
+    ) -> "Chain[t.List[T]]": ...
+    def sample_size(self, n=None):
         return self._wrap(pyd.sample_size)(n)
 
     @t.overload

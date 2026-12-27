@@ -7,7 +7,7 @@ Functions that operate on lists and dicts.
 from __future__ import annotations
 
 from collections import deque
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from functools import cmp_to_key
 import inspect
 from itertools import islice
@@ -2125,7 +2125,15 @@ def reject(collection, predicate=None):
     return [value for is_true, value, _, _ in iteriteratee(collection, predicate) if not is_true]
 
 
-def sample(collection: t.Sequence[T]) -> t.Union[T, None]:
+@t.overload
+def sample(collection: t.Mapping[t.Any, T]) -> t.Union[T, None]: ...
+
+
+@t.overload
+def sample(collection: t.Iterable[T]) -> t.Union[T, None]: ...
+
+
+def sample(collection):
     """
     Retrieves a random element from a given `collection`.
 
@@ -2148,13 +2156,26 @@ def sample(collection: t.Sequence[T]) -> t.Union[T, None]:
         Moved multiple samples functionality to :func:`sample_size`. This
         function now only returns a single random sample.
     """
+    if isinstance(collection, Mapping):
+        collection = list(collection.values())
+    elif not isinstance(collection, Sequence):
+        collection = list(collection)
+
     if len(collection) == 0:
         return None
 
     return random.choice(collection)
 
 
-def sample_size(collection: t.Sequence[T], n: t.Union[int, None] = None) -> t.List[T]:
+@t.overload
+def sample_size(collection: t.Mapping[t.Any, T], n: t.Union[int, None] = None) -> t.List[T]: ...
+
+
+@t.overload
+def sample_size(collection: t.Iterable[T], n: t.Union[int, None] = None) -> t.List[T]: ...
+
+
+def sample_size(collection, n=None):
     """
     Retrieves list of `n` random elements from a collection without replacement.
 
@@ -2184,6 +2205,11 @@ def sample_size(collection: t.Sequence[T], n: t.Union[int, None] = None) -> t.Li
 
     .. versionadded:: 4.0.0
     """
+    if isinstance(collection, Mapping):
+        collection = list(collection.values())
+    elif not isinstance(collection, Sequence):
+        collection = list(collection)
+
     num = pyd.clamp(1 if n is None else base_to_int(n), 0, len(collection))
     return random.sample(collection, num)
 

@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Sample from the values of a mapping in ``sample`` and ``sample_size``, as ``shuffle`` does, instead of raising ``KeyError`` or ``TypeError``. Sets and other non-sequence iterables are sampled from their elements as well.
 - Speed up ``set_`` and the other path writers. ``constant`` no longer makes each call inspect its signature, and the next container type is read from the path token instead of through ``get``.
 - Speed up ``difference`` and ``intersection`` of long lists of strings and integers by looking values up in a set. ``difference`` of two lists of 4000 integers took seconds.
 - Write and remove through the integer key that ``get`` reads in ``set_``, ``set_with``, ``update``, ``update_with`` and ``unset``. ``update({"a": {1: 5}}, "a.1", lambda v: v + 1)`` added a ``"1"`` key next to ``1``, ``set_({1: {"x": 0}}, "1.y", 2)`` left the same dict under both keys, and ``unset({1: 5}, "1")`` returned ``False``.
