@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Truncate a fractional position, index or length in ``starts_with``, ``ends_with``, ``includes``, ``index_of`` and ``truncate``, as lodash does, instead of raising ``TypeError``. ``starts_with("abcde", "c", 2.5)`` now returns ``True`` and ``truncate("hello world foo", 8.5)`` returns ``"hello..."``.
 - Truncate a fractional size, count or index in ``chunk``, ``fill``, ``slice_``, ``sample_size`` and ``times``, as lodash does, instead of raising ``TypeError``. ``chunk([1, 2, 3, 4, 5], 2.5)`` now returns ``[[1, 2], [3, 4], [5]]``.
 - Truncate a fractional depth in ``flatten_depth``, as lodash does. The depth was counted down by one per level and never reached zero, so ``flatten_depth([1, [2, [3]]], 1.5)`` flattened every level and returned ``[1, 2, 3]`` instead of ``[1, 2, [3]]``.
 - Truncate a fractional precision in ``round_``, ``floor`` and ``ceil``, as lodash does. The value was scaled by a fractional power of ten, so ``floor(1.2345, 2.5)`` returned ``1.2332882874656679`` instead of ``1.23``.

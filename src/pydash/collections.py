@@ -937,6 +937,7 @@ def includes(
         Renamed from ``contains`` to ``includes`` and removed alias
         ``include``.
     """
+    from_index = base_to_int(from_index)
     # Distinct NaN objects compare unequal with ==, so ``in`` only matches
     # the identical object. is_equal treats NaN as equal to itself, so scan
     # for any NaN when the target is NaN.

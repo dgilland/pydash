@@ -810,6 +810,7 @@ def index_of(array: t.Sequence[T], value: T, from_index: int = 0) -> int:
 
     .. versionadded:: 1.0.0
     """
+    from_index = base_to_int(from_index)
     if isinstance(array, range):
         # range.index does not accept a starting index. Slicing preserves
         # range's arithmetic search without materializing the sequence.

@@ -2253,6 +2253,8 @@ def test_search_and_removal_find_distinct_nan_values():
         (_.fill, ([1, 2, 3, 4, 5], 0, -2.5), [1, 2, 3, 0, 0]),
         (_.slice_, ([1, 2, 3, 4, 5], 1.5, 3.5), [2, 3]),
         (_.slice_, ([1, 2, 3, 4, 5], -2.5), [4]),
+        (_.index_of, ([1, 2, 1, 2], 2, 1.5), 1),
+        (_.index_of, ([1, 2, 1, 2], 1, 1.5), 2),
     ],
 )
 def test_fractional_size_or_index_is_truncated(func, args, expected):
