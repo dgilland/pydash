@@ -21,6 +21,7 @@ from .helpers import (
     Unset,
     _raise_if_restricted_key,
     base_get,
+    base_resolve_key,
     base_set,
     callit,
     getargcount,
@@ -2576,12 +2577,10 @@ def update_with(obj, path, updater, customizer=None):  # noqa: PLR0912
         call_customizer = None
 
     default_type = dict if isinstance(obj, MutableMapping) else list
-    last_key = tokens[-1].key
-
     target = obj
 
     for idx, token in enumerate(pyd.initial(tokens)):
-        key = token.key
+        key = base_resolve_key(target, token.key)
         default_factory = pyd.get(tokens, [idx + 1, "default_factory"], default=default_type)
 
         obj_val = base_get(target, key, default=None)
@@ -2611,6 +2610,7 @@ def update_with(obj, path, updater, customizer=None):  # noqa: PLR0912
             if _failed:
                 raise TypeError(f"Unable to update object at index {key!r}. {exc}") from exc
 
+    last_key = base_resolve_key(target, tokens[-1].key)
     value = base_get(target, last_key, default=None)
     base_set(target, last_key, callit(updater, value))
 
@@ -2648,8 +2648,8 @@ def unset(obj: t.Union[t.List[t.Any], t.Dict[t.Any, t.Any]], path: PathT) -> boo
     if not tokens:
         return False
 
-    last_key = tokens[-1].key
     target = _resolve_path_parent(obj, tokens)
+    last_key = base_resolve_key(target, tokens[-1].key)
     did_unset = False
 
     if target is not UNSET:
@@ -2719,7 +2719,7 @@ def _resolve_path_parent(obj, tokens):
     target = obj
 
     for token in pyd.initial(tokens):
-        key = token.key
+        key = base_resolve_key(target, token.key)
 
         try:
             try:
