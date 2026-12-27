@@ -1066,7 +1066,7 @@ def intersection_with(array, *others, **kwargs):
     )
 
     for other in others:
-        fast = _intersection_strings(array, other) if comparator is None else None
+        fast = _intersection_primitives(array, other) if comparator is None else None
         if fast is None:
             fast = list(iterintersection(array, other, comparator=comparator))
         array = fast
@@ -1076,7 +1076,12 @@ def intersection_with(array, *others, **kwargs):
     return uniq_with(array, comparator) if comparator is not None else array
 
 
-def _intersection_strings(array, other):
+def _is_str_or_int(item):
+    # For exact strings and integers, set membership is the same test as is_equal().
+    return type(item) in (str, int)
+
+
+def _intersection_primitives(array, other):
     # Avoid building a set for small, skewed or duplicate-heavy inputs, where
     # the normal loop can avoid touching nearly all of the right-hand values.
     if (
@@ -1085,11 +1090,11 @@ def _intersection_strings(array, other):
         or len(array) < 64
         or len(other) < 64
         or len(other) > 2 * len(array)
-        or not all(type(item) is str for item in array)
+        or not all(map(_is_str_or_int, array))
     ):
         return None
     unique = dict.fromkeys(array)
-    if 2 * len(unique) < len(array) or not all(type(item) is str for item in other):
+    if 2 * len(unique) < len(array) or not all(map(_is_str_or_int, other)):
         return None
     matches = set(other)
     return [item for item in unique if item in matches]
@@ -3165,6 +3170,19 @@ def iterdifference(array, other, comparator=None, iteratee=None):
         return
 
     use_cache = comparator is None and iteratee is None
+
+    if (
+        use_cache
+        and type(array) in (list, tuple)
+        and type(other) in (list, tuple)
+        and len(array) >= 64
+        and len(other) >= 64
+        and all(map(_is_str_or_int, array))
+        and all(map(_is_str_or_int, other))
+    ):
+        excluded = set(other)
+        yield from (item for item in array if item not in excluded)
+        return
 
     if comparator is None:
         comparator = pyd.is_equal
