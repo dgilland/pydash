@@ -294,7 +294,10 @@ def constant(value: T) -> t.Callable[..., T]:
     .. versionchanged:: 4.0.0
         Returned function ignores arguments instead of raising exception.
     """
-    return partial(identity, value)
+    func = partial(identity, value)
+    # Every argument is accepted, so spare callit() an inspect.signature() call to find that out.
+    func._argcount = None  # type: ignore[attr-defined]
+    return func
 
 
 def default_to(value: t.Union[T, None], default_value: T2) -> t.Union[T, T2]:
