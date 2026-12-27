@@ -7,6 +7,7 @@ Unreleased
 ----------
 
 - Speed up ``set_`` and the other path writers. ``constant`` no longer makes each call inspect its signature, and the next container type is read from the path token instead of through ``get``.
+- Speed up ``difference`` and ``intersection`` of long lists of strings and integers by looking values up in a set. ``difference`` of two lists of 4000 integers took seconds.
 - Write and remove through the integer key that ``get`` reads in ``set_``, ``set_with``, ``update``, ``update_with`` and ``unset``. ``update({"a": {1: 5}}, "a.1", lambda v: v + 1)`` added a ``"1"`` key next to ``1``, ``set_({1: {"x": 0}}, "1.y", 2)`` left the same dict under both keys, and ``unset({1: 5}, "1")`` returned ``False``.
 - Truncate a fractional position, index or length in ``starts_with``, ``ends_with``, ``includes``, ``index_of`` and ``truncate``, as lodash does, instead of raising ``TypeError``. ``starts_with("abcde", "c", 2.5)`` now returns ``True`` and ``truncate("hello world foo", 8.5)`` returns ``"hello..."``.
 - Truncate a fractional size, count or index in ``chunk``, ``fill``, ``slice_``, ``sample_size`` and ``times``, as lodash does, instead of raising ``TypeError``. ``chunk([1, 2, 3, 4, 5], 2.5)`` now returns ``[[1, 2], [3, 4], [5]]``.

@@ -2259,3 +2259,14 @@ def test_search_and_removal_find_distinct_nan_values():
 )
 def test_fractional_size_or_index_is_truncated(func, args, expected):
     assert func(*args) == expected
+
+
+@pytest.mark.parametrize("extra", [[], [True], [1.0], [None]])
+def test_large_difference_and_intersection_of_strings_and_integers(extra):
+    array = [0, 1, "1", 1, 2] + list(range(3, 100)) + ["v-%d" % i for i in range(100)]
+    other = [1, "v-1"] + list(range(50, 150)) + ["v-%d" % i for i in range(60, 160)] + extra
+
+    assert _.difference(array, other) == [item for item in array if item not in other]
+    assert _.intersection(array, other) == list(
+        dict.fromkeys(item for item in array if item in other)
+    )
