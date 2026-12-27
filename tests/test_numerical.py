@@ -435,6 +435,24 @@ def test_round_(case, expected):
     assert _.round_(*case) == expected
 
 
+@parametrize(
+    "func,value,precision,expected",
+    [
+        (_.round_, 1.2345, 2.5, 1.23),
+        (_.floor, 1.2345, 2.5, 1.23),
+        (_.ceil, 1.2345, 2.5, 1.24),
+        (_.round_, 1234.5, -1.5, 1230),
+        (_.floor, 1234.5, -1.5, 1230),
+        (_.ceil, 1234.5, -1.5, 1240),
+        (_.round_, 1.5, -0.5, 2),
+        (_.round_, [1.234, 5.678], 1.9, [1.2, 5.7]),
+    ],
+)
+def test_rounding_truncates_a_fractional_precision(func, value, precision, expected):
+    # lodash converts the precision with toInteger: _.round(1.2345, 2.5) is 1.23
+    assert func(value, precision) == expected
+
+
 @parametrize("value", [1e308, -1e308, 1e200, -1e200])
 def test_round_large_finite_float_does_not_overflow(value):
     assert _.round_(value, 200) == round(value, 200)
