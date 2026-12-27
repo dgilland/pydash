@@ -1303,6 +1303,8 @@ def prune(text: t.Any, length: int = 0, omission: str = "...") -> str:
     if text_len <= length:
         return text
 
+    length = max(0, length)
+
     # Replace non-alphanumeric chars with whitespace.
     def repl(match):
         char = match.group(0)
