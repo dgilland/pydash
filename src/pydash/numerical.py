@@ -1476,6 +1476,9 @@ def call_math_operator(value1, value2, op, default):
 
 
 def rounder(func, x, precision, shift_exactly=False):
+    if isinstance(precision, float) and math.isfinite(precision):
+        # Like lodash's toInteger, truncate a fractional precision toward zero.
+        precision = int(precision)
     factor = pow(10, precision)
 
     def rounder_func(item):
