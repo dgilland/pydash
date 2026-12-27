@@ -1194,7 +1194,8 @@ def is_match(obj: t.Any, source: t.Any) -> bool:
     """
     Performs a partial deep comparison between `obj` and `source` to determine if `obj` contains
     equivalent property values. Mapping keys are compared literally, so string and integer keys
-    remain distinct. A set matches if `obj` has all of its elements.
+    remain distinct. A set matches if `obj` has all of its elements. An empty property value, such
+    as ``[]`` or ``{}``, matches any list or dict but not ``None``, a string or a number.
 
     Args:
         obj: Object to compare.
@@ -1214,6 +1215,10 @@ def is_match(obj: t.Any, source: t.Any) -> bool:
         True
         >>> is_match({'a': {1, 2, 3}}, {'a': {1, 3}})
         True
+        >>> is_match({'a': [1, 2]}, {'a': []})
+        True
+        >>> is_match({'a': None}, {'a': []})
+        False
 
     .. versionadded:: 3.0.0
 
@@ -1308,9 +1313,12 @@ def is_match_with(
     elif isinstance(source, (Mapping, Iterable)) and not isinstance(source, str):
         # An empty source matches vacuously, including one-shot iterators.
         equal = True
+        empty = True
 
         # Walk a/b to determine equality.
         for key, value in iterator(source):
+            empty = False
+
             try:
                 if isinstance(obj, Mapping) and key not in obj:
                     equal = False
@@ -1326,6 +1334,15 @@ def is_match_with(
 
             if not equal:
                 break
+
+        if empty and _key is not UNSET and (obj is None or isinstance(obj, (str, *NUMBER_TYPES))):
+            # An empty property value, as in {"a": []}, matches a list or dict but no plain value.
+            result = (
+                callit(customizer, obj, source, _key, _obj, _source)
+                if callable(customizer)
+                else None
+            )
+            equal = False if result is None else result
     else:
         result = (
             callit(customizer, obj, source, _key, _obj, _source) if callable(customizer) else None

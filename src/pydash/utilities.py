@@ -550,12 +550,18 @@ def matches(source: t.Any) -> t.Callable[[t.Any], bool]:
         Use :func:`pydash.predicates.is_match` as matching function.
     """
 
+    return _match_predicate(source)
+
+
+def _match_predicate(source: t.Any, key: t.Any = UNSET) -> t.Callable[[t.Any], bool]:
+    """Return a matcher for `source`. Pass `key` when it receives the values of that property."""
+
     def _matches(obj: t.Any) -> bool:
         nonlocal source
         current = source
         if isinstance(source, Iterator):
             source, current = tee(source)
-        return pyd.is_match(obj, current)
+        return pyd.is_match_with(obj, current, _key=key)
 
     return _matches
 
@@ -584,7 +590,7 @@ def matches_property(key: t.Any, value: t.Any) -> t.Callable[[t.Any], bool]:
     .. versionadded:: 3.1.0
     """
     marker = object()
-    predicate = matches(value)
+    predicate = _match_predicate(value, key=key)
 
     def _matches_property(obj: t.Any) -> bool:
         actual = pyd.get(obj, key, marker)

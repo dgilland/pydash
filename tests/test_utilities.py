@@ -318,6 +318,17 @@ def test_matches_empty_iterator_criteria_remain_vacuous(make_predicate, make_can
     assert predicate(make_candidate([9])) is True
 
 
+@parametrize("source", [[], {}])
+def test_matches_property_empty_value_needs_a_container(source):
+    predicate = _.matches_property("a.b", source)
+
+    assert predicate({"a": {"b": []}}) is True
+    assert predicate({"a": {"b": {"c": 1}}}) is True
+    assert predicate({"a": {"b": None}}) is False
+    assert predicate({"a": {"b": 7}}) is False
+    assert predicate({"a": {}}) is False
+
+
 @pytest.mark.parametrize(
     "make_predicate,make_candidate",
     [

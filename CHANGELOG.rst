@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Stop matching an empty property value such as ``[]`` or ``{}`` with ``None``, a string or a number in ``is_match``, ``is_match_with``, ``matches``, ``matches_property`` and object predicates, as in lodash. ``filter_([{"tags": None}, {"tags": []}], {"tags": []})`` returned both records.
 - Write and remove through the integer key that ``get`` reads in ``set_``, ``set_with``, ``update``, ``update_with`` and ``unset``. ``update({"a": {1: 5}}, "a.1", lambda v: v + 1)`` added a ``"1"`` key next to ``1``, ``set_({1: {"x": 0}}, "1.y", 2)`` left the same dict under both keys, and ``unset({1: 5}, "1")`` returned ``False``.
 - Truncate a fractional position, index or length in ``starts_with``, ``ends_with``, ``includes``, ``index_of`` and ``truncate``, as lodash does, instead of raising ``TypeError``. ``starts_with("abcde", "c", 2.5)`` now returns ``True`` and ``truncate("hello world foo", 8.5)`` returns ``"hello..."``.
 - Truncate a fractional size, count or index in ``chunk``, ``fill``, ``slice_``, ``sample_size`` and ``times``, as lodash does, instead of raising ``TypeError``. ``chunk([1, 2, 3, 4, 5], 2.5)`` now returns ``[[1, 2], [3, 4], [5]]``.

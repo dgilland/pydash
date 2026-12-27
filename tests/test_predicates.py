@@ -3,6 +3,7 @@ import datetime
 import decimal
 import operator
 import re
+from types import SimpleNamespace
 
 import pytest
 
@@ -957,6 +958,35 @@ def test_is_match_with_calls_customizer_for_set_elements(obj, source, expected):
         return obj_value.lower() == src_value.lower() if both_strings else None
 
     assert _.is_match_with(obj, source, ignore_case) is expected
+
+
+@parametrize("source", [[], {}, (), set()])
+@parametrize("value", [None, 0, 7, 1.5, True, decimal.Decimal("1"), "", "text"])
+def test_is_match_nested_empty_source_does_not_match_plain_values(value, source):
+    assert _.is_match({"a": value}, {"a": source}) is False
+    assert _.is_match([value], [source]) is False
+    assert _.is_match({"a": [{"b": value}]}, {"a": [{"b": source}]}) is False
+
+
+@parametrize("source", [[], {}, (), set()])
+@parametrize("value", [[], [1], {}, {"b": 1}, (1, 2), {1}, SimpleNamespace(b=1)])
+def test_is_match_nested_empty_source_matches_containers(value, source):
+    assert _.is_match({"a": value}, {"a": source}) is True
+
+
+def test_is_match_with_customizer_decides_nested_empty_source():
+    def none_is_empty(obj_value, _src_value):
+        return True if obj_value is None else None
+
+    assert _.is_match_with({"a": None}, {"a": []}, none_is_empty) is True
+    assert _.is_match_with({"a": 1}, {"a": []}, none_is_empty) is False
+    assert _.is_match_with({"a": None}, {"a": []}, lambda *_: False) is False
+
+
+def test_filter_by_empty_property():
+    records = [{"id": 1, "tags": None}, {"id": 2, "tags": []}, {"id": 3, "tags": ["x"]}, {"id": 4}]
+    assert _.filter_(records, {"tags": []}) == [records[1], records[2]]
+    assert _.filter_(records, ["tags", []]) == [records[1], records[2]]
 
 
 def test_is_match_does_not_truth_test_iterable_sources():
