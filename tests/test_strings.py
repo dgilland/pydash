@@ -730,6 +730,8 @@ def test_predecessor(case, expected):
         (("item2 next", 5), "item2..."),
         (("中文 next", 2), "中文..."),
         (("v12beta rest", 2), "..."),
+        (("Fe fi fo fum", -2), "..."),
+        (("Fe fi fo fum", -5), "..."),
         (("", 10), ""),
         (("",), ""),
         ((None,), ""),
