@@ -17,7 +17,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import pydash as pyd
 
-from .helpers import UNSET, Unset
+from .helpers import UNSET, Unset, base_to_int
 from .types import NumberT
 
 
@@ -686,6 +686,7 @@ def ends_with(text: t.Any, target: t.Any, position: t.Union[int, None] = None) -
     """
     target = pyd.to_string(target)
     text = pyd.to_string(text)
+    position = base_to_int(position)
 
     # Only use the optimized path for exact str instances. Subclasses may override
     # slicing behavior, which must remain compatible with the original implementation.
@@ -1917,6 +1918,7 @@ def starts_with(text: t.Any, target: t.Any, position: int = 0) -> bool:
     """
     text = pyd.to_string(text)
     target = pyd.to_string(target)
+    position = base_to_int(position)
     if type(text) is str and type(target) is str and target:
         return text.startswith(target, position)
     return text[position:].startswith(target)
@@ -2306,6 +2308,7 @@ def truncate(
         Removed alias ``trunc``.
     """
     text = pyd.to_string(text)
+    length = base_to_int(length)
 
     if len(text) <= length:
         return text

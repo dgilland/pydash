@@ -1792,3 +1792,19 @@ def test_replace_reuses_compiled_flags(ignore_case, capsys):
     assert _.replace("A B", pattern, "matched", ignore_case=ignore_case) == "matched"
     assert capsys.readouterr().out == ""
     assert pattern.flags == original_flags
+
+
+# lodash truncates a fractional position or length with toInteger
+@parametrize(
+    "func,args,expected",
+    [
+        (_.starts_with, ("abcde", "c", 2.5), True),
+        (_.starts_with, ("abcde", "a", 0.5), True),
+        (_.ends_with, ("abcde", "c", 3.5), True),
+        (_.ends_with, ("abcde", "e", 4.9), False),
+        (_.truncate, ("hello world foo", 8.5), "hello..."),
+        (_.truncate, ("hello", 5.5), "hello"),
+    ],
+)
+def test_fractional_position_or_length_is_truncated(func, args, expected):
+    assert func(*args) == expected

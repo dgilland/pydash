@@ -1532,3 +1532,17 @@ def test_includes_finds_distinct_nan_values():
 def test_sample_size_truncates_a_fractional_count(n, expected_len):
     # lodash: _.sampleSize([1, 2, 3], 2.5) returns two elements
     assert len(_.sample_size([1, 2, 3], n)) == expected_len
+
+
+@parametrize(
+    "collection,target,from_index,expected",
+    [
+        ("abcabc", "a", 3.5, True),
+        ("abcabc", "c", 5.5, True),
+        ([1, 2, 3, 1], 1, 1.5, True),
+        ([1, 2, 3, 1], 2, 1.5, True),
+        ({"a": 1, "b": 2}, 1, 0.5, True),
+    ],
+)
+def test_includes_truncates_a_fractional_from_index(collection, target, from_index, expected):
+    assert _.includes(collection, target, from_index) is expected
