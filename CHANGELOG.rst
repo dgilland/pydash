@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Pad to the next whole character for a fractional length in ``pad_start`` and ``pad_end``, as ``pad`` already does, instead of raising ``TypeError``. ``pad_start("abc", 5.5, "xy")`` and ``pad_end("abc", 5.5, "xy")`` now return ``"yxyabc"`` and ``"abcxyx"``. A ``Decimal`` length works in all three functions.
 - Truncate a fractional count in ``take`` and ``drop``, as ``take_right`` and ``drop_right`` already do. ``take([1, 2, 3], 1.5)`` returned ``[1, 2]`` and ``drop([1, 2, 3], 1.5)`` returned ``[3]``, rounding the count up instead of down to one element.
 - Compare independently constructed cyclic containers in ``is_equal`` and ``is_equal_with`` instead of raising ``RecursionError``. Two separate self-referential lists or dicts with matching values now compare equal, while differing values elsewhere in the cycle still compare unequal.
 - Pass only the element to text and conversion functions with options, such as ``trim``, ``slugify`` and ``parse_int``, when they are used as iteratees. The index was read as the first option, so ``map_(["10", "10", "10"], parse_int)`` returned ``[10, None, 2]`` and ``map_([" a "], trim)`` raised ``TypeError``.
