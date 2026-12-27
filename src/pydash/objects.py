@@ -2576,12 +2576,11 @@ def update_with(obj, path, updater, customizer=None):  # noqa: PLR0912
     else:
         call_customizer = None
 
-    default_type = dict if isinstance(obj, MutableMapping) else list
     target = obj
 
     for idx, token in enumerate(pyd.initial(tokens)):
         key = base_resolve_key(target, token.key)
-        default_factory = pyd.get(tokens, [idx + 1, "default_factory"], default=default_type)
+        default_factory = tokens[idx + 1].default_factory
 
         obj_val = base_get(target, key, default=None)
         path_obj = None
