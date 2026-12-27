@@ -21,7 +21,16 @@ from typing_extensions import Literal, ParamSpec, Protocol, Type
 
 import pydash as pyd
 
-from .helpers import NUMBER_TYPES, UNSET, Unset, base_get, callit, getargcount, iterator
+from .helpers import (
+    NUMBER_TYPES,
+    UNSET,
+    Unset,
+    base_get,
+    base_to_int,
+    callit,
+    getargcount,
+    iterator,
+)
 from .types import PathT
 
 
@@ -1463,7 +1472,7 @@ def times(n: int, iteratee=None):
     else:
         argcount = getargcount(iteratee, maxargs=1)
 
-    return [callit(iteratee, index, argcount=argcount) for index in range(n)]
+    return [callit(iteratee, index, argcount=argcount) for index in range(base_to_int(n))]
 
 
 def to_path(value: PathT) -> t.List[t.Hashable]:

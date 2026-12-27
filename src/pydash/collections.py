@@ -18,7 +18,7 @@ import typing as t
 
 import pydash as pyd
 
-from .helpers import _getargcount, callit, cmp, getargcount, iterator, iteriteratee
+from .helpers import _getargcount, base_to_int, callit, cmp, getargcount, iterator, iteriteratee
 from .types import IterateeObjT, PathT
 
 
@@ -2183,7 +2183,7 @@ def sample_size(collection: t.Sequence[T], n: t.Union[int, None] = None) -> t.Li
 
     .. versionadded:: 4.0.0
     """
-    num = pyd.clamp(1 if n is None else n, 0, len(collection))
+    num = pyd.clamp(1 if n is None else base_to_int(n), 0, len(collection))
     return random.sample(collection, num)
 
 

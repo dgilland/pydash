@@ -2238,3 +2238,19 @@ def test_search_and_removal_find_distinct_nan_values():
     array = [float("nan"), 1.0]
     assert _.pull(array, float("nan")) == [1.0]
     assert array == [1.0]
+
+
+# lodash truncates a fractional size or index with toInteger
+@parametrize(
+    "func,args,expected",
+    [
+        (_.chunk, ([1, 2, 3, 4, 5], 2.5), [[1, 2], [3, 4], [5]]),
+        (_.chunk, ([1, 2, 3], 0.5), []),
+        (_.fill, ([1, 2, 3, 4, 5], 0, 1.5, 3.5), [1, 0, 0, 4, 5]),
+        (_.fill, ([1, 2, 3, 4, 5], 0, -2.5), [1, 2, 3, 0, 0]),
+        (_.slice_, ([1, 2, 3, 4, 5], 1.5, 3.5), [2, 3]),
+        (_.slice_, ([1, 2, 3, 4, 5], -2.5), [4]),
+    ],
+)
+def test_fractional_size_or_index_is_truncated(func, args, expected):
+    assert func(*args) == expected
