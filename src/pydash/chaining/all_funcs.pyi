@@ -3108,8 +3108,9 @@ class AllFuncs:
         _key: t.Any = UNSET,
         _obj: t.Any = UNSET,
         _source: t.Any = UNSET,
+        _seen: t.Any = None,
     ) -> "Chain[bool]":
-        return self._wrap(pyd.is_match_with)(source, customizer, _key, _obj, _source)
+        return self._wrap(pyd.is_match_with)(source, customizer, _key, _obj, _source, _seen)
 
     def is_match_with_cmp(
         self: "Chain[t.Any]", customizer: t.Any = None
