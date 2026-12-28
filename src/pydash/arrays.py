@@ -1637,7 +1637,9 @@ def slice_(array: SequenceT, start: int = 0, end: t.Union[int, None] = None) -> 
     start = base_to_int(start)
     end = base_to_int(end)
     if end is None:
-        end = (start + 1) if start >= 0 else max(0, len(array) + start + 1)
+        # Keep negative bounds relative so even ranges longer than sys.maxsize work.
+        # Only -1 needs an open stop, since zero refers to the beginning.
+        end = None if start == -1 else start + 1
 
     return array[start:end]  # type: ignore
 

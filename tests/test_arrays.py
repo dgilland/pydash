@@ -998,6 +998,16 @@ def test_slice_(case, expected):
     assert _.slice_(*case) == expected
 
 
+def test_slice_single_item_in_large_range():
+    size = sys.maxsize + 10
+    array = range(size)
+    assert _.slice_(array, -1) == range(size - 1, size)
+    assert _.slice_(array, -2) == range(size - 2, size - 1)
+    assert _.slice_(array, -size) == range(1)
+    assert _.slice_(array, -size - 1) == range(0)
+    assert _.slice_(array, -2, 0) == range(0)
+
+
 @parametrize("array", [[1, 2, 3], (1, 2, 3), "abc"])
 @parametrize("start", [-5, -6, -(10**100)])
 def test_slice_single_item_before_start(array, start):
