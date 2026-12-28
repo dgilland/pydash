@@ -1264,7 +1264,7 @@ def is_match_with(
     _obj: t.Any = UNSET,
     _source: t.Any = UNSET,
     _seen: t.Any = None,
-) -> bool:
+) -> bool:  # noqa: PLR0912
     """
     This method is like :func:`is_match` except that it accepts customizer which is invoked to
     compare values. If customizer returns ``None``, comparisons are handled by the method instead.
