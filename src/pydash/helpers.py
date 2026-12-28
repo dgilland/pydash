@@ -196,77 +196,71 @@ def base_get(obj, key, default=UNSET):
     Raises:
         KeyError: If `obj` is missing key, index, or attribute and no default value provided.
     """
+    value = _base_lookup(obj, base_resolve_key(obj, key))
+
+    if value is UNSET:
+        if default is UNSET:
+            raise KeyError(f'Object "{obj!r}" does not have key "{key}"')
+        return default
+
+    return value
+
+
+def _base_lookup(obj, key):
+    """Read an already resolved key, returning UNSET if it's missing."""
     if isinstance(obj, dict):
-        value = _base_get_dict(obj, key, default=default)
-    elif not isinstance(obj, (Mapping, Sequence)) or (
-        isinstance(obj, tuple) and hasattr(obj, "_fields")
-    ):
-        # Don't use getattr for dict/list objects since we don't want class methods/attributes
-        # returned for them but do allow getattr for namedtuple.
-        value = _base_get_object(obj, key, default=default)
-    else:
-        value = _base_get_item(obj, key, default=default)
+        return obj.get(key, UNSET)
 
-    if value is UNSET:
-        # Raise if there's no default provided.
-        raise KeyError(f'Object "{repr(obj)}" does not have key "{key}"')
-
-    return value
-
-
-def _base_get_dict(obj, key, default=UNSET):
-    value = obj.get(key, UNSET)
-    if value is UNSET:
-        value = default
-        if not isinstance(key, int):
-            # Try integer key fallback.
-            try:
-                value = obj.get(int(key), default)
-            except Exception:
-                pass
-    return value
-
-
-def base_resolve_key(obj, key):
-    """
-    Return the key of `obj` that :func:`base_get` reads for `key`, so that writing and removing act
-    on the same item. A string that is not a key of a mapping reaches its integer key.
-    """
-    if isinstance(obj, Mapping) and isinstance(key, str) and key not in obj:
-        try:
-            int_key = int(key)
-        except ValueError:
-            return key
-        if int_key in obj:
-            return int_key
-    return key
-
-
-def _base_get_item(obj, key, default=UNSET):
     try:
         return obj[key]
     except Exception:
         pass
 
-    if not isinstance(key, int):
-        try:
-            return obj[int(key)]
-        except Exception:
-            pass
+    # Attribute access is for namedtuples and plain objects, not other containers.
+    is_namedtuple = isinstance(obj, tuple) and hasattr(obj, "_fields")
+    if isinstance(obj, (Mapping, Sequence)) and not is_namedtuple:
+        return UNSET
 
-    return default
+    _raise_if_restricted_key(key)
+
+    try:
+        return getattr(obj, key)
+    except Exception:
+        return UNSET
 
 
-def _base_get_object(obj, key, default=UNSET):
-    value = _base_get_item(obj, key, default=UNSET)
-    if value is UNSET:
-        _raise_if_restricted_key(key)
-        value = default
-        try:
-            value = getattr(obj, key)
-        except Exception:
-            pass
-    return value
+def base_resolve_key(obj, key):
+    """
+    Return the key that reads, writes and removals should use on `obj`. This is the only place
+    where keys are converted.
+    """
+    if not isinstance(key, str):
+        return key
+
+    try:
+        int_key = int(key)
+    except ValueError:
+        return key
+
+    if isinstance(obj, Mapping):
+        return int_key if key not in obj and int_key in obj else key
+
+    if isinstance(obj, Sequence):
+        return int_key
+
+    # Other subscriptable objects, such as arrays.
+    if not _has_item(obj, key) and _has_item(obj, int_key):
+        return int_key
+
+    return key
+
+
+def _has_item(obj, key):
+    try:
+        obj[key]
+    except Exception:
+        return False
+    return True
 
 
 def _raise_if_restricted_key(*keys):
@@ -305,6 +299,9 @@ def base_set(obj, key, value, allow_override=True):
                 # into the key index.
                 obj[:] = (obj + [None] * key)[:key]
             obj.append(value)
+    elif hasattr(type(obj), "__setitem__") and _has_item(obj, key):
+        if allow_override:
+            obj[key] = value
     elif (allow_override or not hasattr(obj, key)) and obj is not None:
         _raise_if_restricted_key(key)
         setattr(obj, key, value)

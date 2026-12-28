@@ -1915,13 +1915,18 @@ def _source_path_tokens(obj, path):
     tokens = []
 
     for token in to_path_tokens(path):
-        if isinstance(obj, Mapping):
-            token = PathToken(base_resolve_key(obj, token.key), default_factory=dict)
-        elif isinstance(obj, (list, tuple)) and isinstance(token.key, str) and token.key.isdecimal():
-            token = PathToken(base_resolve_key(obj, token.key), default_factory=list)
+        key = base_resolve_key(obj, token.key)
+        default_factory = token.default_factory
 
-        tokens.append(token)
-        obj = base_get(obj, token.key, default=None)
+        if isinstance(obj, Mapping):
+            default_factory = dict
+        elif (
+            isinstance(obj, (list, tuple)) and isinstance(token.key, str) and token.key.isdecimal()
+        ):
+            default_factory = list
+
+        tokens.append(PathToken(key, default_factory=default_factory))
+        obj = base_get(obj, key, default=None)
 
     return tokens
 
@@ -2616,17 +2621,7 @@ def update_with(obj, path, updater, customizer=None):  # noqa: PLR0912
         if not (isinstance(target, tuple) and path_obj is obj_val):
             base_set(target, key, path_obj, allow_override=incompatible)
 
-        try:
-            target = base_get(target, key, default=None)
-        except TypeError as exc:  # pragma: no cover
-            try:
-                target = target[int(key)]
-                _failed = False
-            except Exception:
-                _failed = True
-
-            if _failed:
-                raise TypeError(f"Unable to update object at index {key!r}. {exc}") from exc
+        target = base_get(target, key, default=None)
 
     last_key = base_resolve_key(target, tokens[-1].key)
     value = base_get(target, last_key, default=None)
@@ -2667,23 +2662,15 @@ def unset(obj: t.Union[t.List[t.Any], t.Dict[t.Any, t.Any]], path: PathT) -> boo
         return False
 
     target = _resolve_path_parent(obj, tokens)
-    last_key = base_resolve_key(target, tokens[-1].key)
-    did_unset = False
+    if target is UNSET:
+        return False
 
-    if target is not UNSET:
-        try:
-            try:
-                # last_key can be a lot of things
-                # safe as everything wrapped in try/except
-                target.pop(last_key)  # type: ignore
-                did_unset = True
-            except TypeError:
-                target.pop(int(last_key))  # type: ignore
-                did_unset = True
-        except Exception:
-            pass
+    try:
+        target.pop(base_resolve_key(target, tokens[-1].key))
+    except Exception:
+        return False
 
-    return did_unset
+    return True
 
 
 @t.overload

@@ -52,6 +52,19 @@ class NonIterable:
         raise TypeError("iteration is unavailable")
 
 
+class Registry:
+    """Supports item access but is neither a Mapping nor a Sequence."""
+
+    def __init__(self, items):
+        self.items = items
+
+    def __getitem__(self, key):
+        return self.items[key]
+
+    def __setitem__(self, key, value):
+        self.items[key] = value
+
+
 def broken_generator(error):
     yield 1
     raise error
@@ -2392,6 +2405,24 @@ def test_update_writes_to_the_integer_key_it_read():
     obj = {"a": {1: 5}}
 
     assert _.update(obj, "a.1", lambda value: value + 1) == {"a": {1: 6}}
+
+
+def test_update_resolves_int_key_on_item_only_object():
+    registry = Registry({1: "Republic"})
+
+    result = _.update(registry, ["1"], lambda value: "Empire" if value == "Republic" else value)
+
+    assert result is registry
+    assert registry.items == {1: "Empire"}
+
+
+def test_update_prefers_exact_str_key_on_item_only_object():
+    registry = Registry({"1": "Republic", 1: "Kingdom"})
+
+    result = _.update(registry, ["1"], lambda value: "Empire" if value == "Republic" else value)
+
+    assert result is registry
+    assert registry.items == {"1": "Empire", 1: "Kingdom"}
 
 
 @parametrize(
