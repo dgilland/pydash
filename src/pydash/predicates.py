@@ -1256,7 +1256,7 @@ def is_match_cmp(source: t.Any) -> t.Callable[[t.Any], bool]:
     return lambda obj: is_match(obj, source)
 
 
-def is_match_with(
+def is_match_with(  # noqa: PLR0912
     obj: t.Any,
     source: t.Any,
     customizer: t.Any = None,
@@ -1264,7 +1264,7 @@ def is_match_with(
     _obj: t.Any = UNSET,
     _source: t.Any = UNSET,
     _seen: t.Any = None,
-) -> bool:  # noqa: PLR0912
+) -> bool:
     """
     This method is like :func:`is_match` except that it accepts customizer which is invoked to
     compare values. If customizer returns ``None``, comparisons are handled by the method instead.
