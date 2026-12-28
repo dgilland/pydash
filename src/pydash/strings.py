@@ -922,6 +922,10 @@ def join(array: t.Iterable[t.Any], separator: t.Any = "") -> str:
     return pyd.to_string(separator).join(pyd.map_(array, pyd.to_string))
 
 
+# As an iteratee, take only the items, not the index as a separator.
+join._argcount = 1  # type: ignore[attr-defined]
+
+
 def kebab_case(text: t.Any) -> str:
     """
     Converts `text` to kebab case (a.k.a. spinal case).
@@ -1757,6 +1761,11 @@ def series_phrase_serial(
     .. versionadded:: 3.0.0
     """
     return series_phrase(items, separator, last_separator, serial=True)
+
+
+# Keep the index and collection out of the separator arguments when used as iteratees.
+series_phrase._argcount = 1  # type: ignore[attr-defined]
+series_phrase_serial._argcount = 1  # type: ignore[attr-defined]
 
 
 def slugify(text: t.Any, separator: str = "-") -> str:

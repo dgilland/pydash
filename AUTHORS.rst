@@ -129,3 +129,4 @@ Contributors
 - Ayesha Shafique, `Engineer-Ayesha-Shafique@github <https://github.com/Engineer-Ayesha-Shafique>`_
 - hitanshjain-prog, `hitanshjain-prog@github <https://github.com/hitanshjain-prog>`_
 - dchaudhari7177, `dchaudhari7177@github <https://github.com/dchaudhari7177>`_
+- 404rez, `404rez@github <https://github.com/404rez>`_

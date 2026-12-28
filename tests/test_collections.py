@@ -439,10 +439,13 @@ def test_map_(case, expected, sort_results):
     "func,values,expected",
     [
         (_.capitalize, ["FOO", "BAR"], ["Foo", "Bar"]),
+        (_.join, [["a", "b"], ["c", "d"]], ["ab", "cd"]),
         (_.number_format, [1234, 5678], ["1,234", "5,678"]),
         (_.pascal_case, ["FOO BAR", "BAR BAZ"], ["FooBar", "BarBaz"]),
         (_.parse_int, ["10", "10", "10"], [10, 10, 10]),
         (_.quote, ["a", "b"], ['"a"', '"b"']),
+        (_.series_phrase, [["a", "b", "c"], ["d", "e"]], ["a, b and c", "d and e"]),
+        (_.series_phrase_serial, [["a", "b", "c"], ["d", "e"]], ["a, b, and c", "d and e"]),
         (_.slugify, ["Foo Bar", "Bar Baz"], ["foo-bar", "bar-baz"]),
         (_.split, ["a b", "c d"], [["a", "b"], ["c", "d"]]),
         (_.to_boolean, ["true", "false"], [True, False]),
