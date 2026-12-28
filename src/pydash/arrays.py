@@ -418,7 +418,7 @@ def drop_right_while(array, predicate=None):
         else:
             break
 
-    return array[:n]
+    return list(array[:n])
 
 
 @t.overload
