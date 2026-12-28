@@ -1,4 +1,4 @@
-from collections import ChainMap, OrderedDict, UserDict, defaultdict
+from collections import ChainMap, OrderedDict, UserDict, defaultdict, deque
 import datetime
 import decimal
 import operator
@@ -730,6 +730,22 @@ def test_is_match_with(case, expected):
 def test_is_monotone(case, expected):
     assert _.is_monotone(*case) == expected
     assert _.is_monotone_cmp(case[1])(case[0]) == expected
+
+
+@parametrize("factory", [tuple, deque])
+def test_monotone_checks_items_of_sequences(factory):
+    assert _.is_increasing(factory([1, 2, 2])) is True
+    assert _.is_increasing(factory([3, 1, 2])) is False
+    assert _.is_decreasing(factory([2, 2, 1])) is True
+    assert _.is_decreasing(factory([1, 2, 3])) is False
+    assert _.is_strictly_increasing(factory([1, 2, 2])) is False
+    assert _.is_strictly_decreasing(factory([2, 2, 1])) is False
+    assert _.is_monotone(factory([3, 1, 2]), operator.le) is False
+
+
+def test_monotone_treats_text_as_single_value():
+    assert _.is_increasing("cba") is True
+    assert _.is_increasing(b"cba") is True
 
 
 @parametrize(
