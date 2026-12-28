@@ -2270,3 +2270,48 @@ def test_large_difference_and_intersection_of_strings_and_integers(extra):
     assert _.intersection(array, other) == list(
         dict.fromkeys(item for item in array if item in other)
     )
+
+
+@parametrize(
+    "function,expected",
+    [
+        (_.difference_by, 1),
+        (_.intersection_by, 1),
+        (_.pull_all_by, 1),
+        # The values are combined with their difference and intersection.
+        (_.xor_by, 5),
+    ],
+)
+def test_iteratee_is_not_called_for_every_pair(function, expected):
+    calls = []
+
+    def iteratee(value):
+        calls.append(value)
+        return value["id"]
+
+    array = [{"id": index} for index in range(100)]
+    function(array, [{"id": index} for index in range(50, 150)], iteratee=iteratee)
+    assert len(calls) <= expected * 200
+
+
+@parametrize("comparable", [str, float, lambda value: value, lambda value: (value,)])
+def test_difference_by_and_intersection_by_match_plain_comparisons(comparable):
+    def iteratee(value):
+        return comparable(value["id"])
+
+    array = [{"id": index} for index in [3, 1, 4, 1, 5, 9, 2, 6]]
+    other = [{"id": index} for index in [1, 6, 1, 8, 3]]
+    assert [item["id"] for item in _.difference_by(array, other, iteratee)] == [4, 5, 9, 2]
+    assert [item["id"] for item in _.intersection_by(array, other, iteratee)] == [3, 1, 6]
+
+
+def test_difference_by_and_intersection_by_compare_criteria_of_mixed_types():
+    array = [{"id": 1}, {"id": "1"}, {"id": 2}, {"id": [3]}, {"id": "a"}]
+    other = [{"id": "a"}, {"id": True}, {"id": [3]}, {"id": 2.0}]
+    assert _.difference_by(array, other, "id") == [{"id": "1"}]
+    assert _.intersection_by(array, other, "id") == [array[0], array[2], array[3], array[4]]
+
+
+def test_intersection_by_does_not_evaluate_iteratee_beyond_the_last_match():
+    other = [{"id": 1}, {"id": 2}, {}]
+    assert _.intersection_by([{"id": 2}], other, lambda value: value["id"]) == [{"id": 2}]
