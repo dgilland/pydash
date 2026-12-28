@@ -256,19 +256,19 @@ class AllFuncs:
         return self._wrap(pyd.interleave)(*arrays)
 
     def intersection(
-        self: "Chain[t.Sequence[T]]", *others: t.Iterable[t.Any]
+        self: "Chain[t.Iterable[T]]", *others: t.Iterable[t.Any]
     ) -> "Chain[t.List[T]]":
         return self._wrap(pyd.intersection)(*others)
 
     @t.overload
     def intersection_by(
-        self: "Chain[t.Sequence[T]]",
+        self: "Chain[t.Iterable[T]]",
         *others: t.Iterable[t.Any],
         iteratee: t.Union[t.Callable[[T], t.Any], IterateeObjT],
     ) -> "Chain[t.List[T]]": ...
     @t.overload
     def intersection_by(
-        self: "Chain[t.Sequence[T]]",
+        self: "Chain[t.Iterable[T]]",
         *others: t.Union[t.Iterable[t.Any], t.Callable[[T], t.Any], IterateeObjT],
     ) -> "Chain[t.List[T]]": ...
     def intersection_by(self, *others, **kwargs):
@@ -276,13 +276,13 @@ class AllFuncs:
 
     @t.overload
     def intersection_with(
-        self: "Chain[t.Sequence[T]]",
+        self: "Chain[t.Iterable[T]]",
         *others: t.Iterable[T2],
         comparator: t.Callable[[T, T2], t.Any],
     ) -> "Chain[t.List[T]]": ...
     @t.overload
     def intersection_with(
-        self: "Chain[t.Sequence[T]]", *others: t.Union[t.Iterable[T2], t.Callable[[T, T2], t.Any]]
+        self: "Chain[t.Iterable[T]]", *others: t.Union[t.Iterable[T2], t.Callable[[T, T2], t.Any]]
     ) -> "Chain[t.List[T]]": ...
     def intersection_with(self, *others, **kwargs):
         return self._wrap(pyd.intersection_with)(*others, **kwargs)

@@ -181,6 +181,7 @@ Unreleased
 - Fix ``throttle`` dropping calls during the wait period: invoke once on the trailing edge with the latest arguments. Trailing invocations run in a daemon timer thread.
 - Fix ``nth`` returning ``None`` for iterables that are not sequences, such as generators, sets and ``zip`` objects, despite being annotated to accept any iterable.
 - Fix ``splice`` deletion and insertion positions for negative and out-of-range start indexes.
+- Accept any iterable as the first array of ``intersection``, ``intersection_by`` and ``intersection_with``, as ``difference``, ``union`` and ``xor`` do. ``intersection({1, 2, 3}, [2, 3])`` raised ``TypeError: 'set' object is not subscriptable``.
 - Fix ``xor``, ``xor_by``, and ``xor_with`` rejecting declared iterable inputs such as generators and tuples. Thanks MbappeWU_!
 - Fix ``number_format`` inserting an order separator after the minus sign for negative numbers whose integer digit count is a multiple of 3 (e.g. ``-999`` became ``-,999``).
 - Fix ``retry`` accumulating ``jitter`` into the base delay so that it compounded and was scaled on later attempts. Jitter is now applied only to each individual sleep.
