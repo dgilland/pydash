@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ----------
 
+- Return a list from ``drop_right`` and ``drop_right_while`` for any sequence, as documented and as ``drop`` and ``drop_while`` already do. ``drop_right((1, 2, 3))`` returned the tuple ``(1, 2)`` instead of ``[1, 2]``.
 - Keep a list as a list in ``pick`` and ``pick_by`` when a path has its index as a plain number. ``pick({"a": [{"b": 1}]}, "a.0.b")`` returned ``{"a": {"0": {"b": 1}}}`` instead of ``{"a": [{"b": 1}]}``, which ``"a[0].b"`` already gave.
 - Keep the integer keys of a dict in ``pick`` and ``pick_by``. ``pick({"a": {1: "x"}}, "a.1")`` returned ``{"a": {"1": "x"}}``, and ``"a[1]"`` returned ``{"a": [None, "x"]}``, a list padded up to the key. Both now return ``{"a": {1: "x"}}``.
 - Stop matching an empty property value such as ``[]`` or ``{}`` with ``None``, a string or a number in ``is_match``, ``is_match_with``, ``matches``, ``matches_property`` and object predicates, as in lodash. ``filter_([{"tags": None}, {"tags": []}], {"tags": []})`` returned both records.

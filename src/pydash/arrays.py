@@ -10,6 +10,7 @@ from bisect import bisect_left, bisect_right
 from collections import deque
 from collections.abc import Iterable, Iterator, Mapping, Sequence, Sized
 from functools import cmp_to_key
+from itertools import islice
 import math
 import typing as t
 
@@ -418,7 +419,7 @@ def drop_right_while(array, predicate=None):
         else:
             break
 
-    return array[:n]
+    return list(islice(array, n))
 
 
 @t.overload

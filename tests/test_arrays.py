@@ -227,6 +227,15 @@ def test_drop_right_while(case, expected):
     assert _.drop_right_while(*case) == expected
 
 
+@parametrize("array", [[1, 2, 3], (1, 2, 3), range(1, 4), deque([1, 2, 3])])
+def test_drop_right_returns_new_list(array):
+    # A tuple or range never equals a list, so these also check the return type.
+    assert _.drop_right(array) == [1, 2]
+    assert _.drop_right(array, 0) == [1, 2, 3]
+    assert _.drop_right_while(array, lambda item: item > 1) == [1]
+    assert _.drop_right(array, 0) is not array
+
+
 @parametrize(
     "case,expected",
     [
