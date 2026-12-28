@@ -1,4 +1,4 @@
-from collections import ChainMap, OrderedDict, UserDict, defaultdict, deque
+from collections import ChainMap, OrderedDict, UserDict, UserString, defaultdict, deque
 import datetime
 import decimal
 import operator
@@ -743,9 +743,12 @@ def test_monotone_checks_items_of_sequences(factory):
     assert _.is_monotone(factory([3, 1, 2]), operator.le) is False
 
 
-def test_monotone_treats_text_as_single_value():
-    assert _.is_increasing("cba") is True
-    assert _.is_increasing(b"cba") is True
+@parametrize(
+    "value",
+    ["cba", b"cba", bytearray(b"cba"), memoryview(b"cba"), UserString("cba")],
+)
+def test_monotone_treats_text_as_single_value(value):
+    assert _.is_increasing(value) is True
 
 
 @parametrize(

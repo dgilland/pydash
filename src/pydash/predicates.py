@@ -6,6 +6,7 @@ Predicate functions that return boolean evaluations of objects.
 
 from __future__ import annotations
 
+from collections import UserString
 from collections.abc import Iterable, Mapping, Sequence, Set
 import datetime
 import decimal
@@ -1408,7 +1409,8 @@ def is_monotone(value: t.Union[T, t.List[T]], op: t.Callable[[T, T], t.Any]) -> 
 
     .. versionadded:: 2.0.0
     """
-    if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
+    text_types = (str, bytes, bytearray, memoryview, UserString)
+    if isinstance(value, Sequence) and not isinstance(value, text_types):
         l_value = value
     else:
         l_value = [value]
