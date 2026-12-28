@@ -1209,6 +1209,70 @@ def test_map_values_deep_handles_deeply_nested_objects():
     assert leaf == 2
 
 
+@parametrize("kind", ["dict", "list", "mixed"])
+@parametrize("chained", [False, True])
+def test_map_values_deep_rejects_cycles(kind, chained):
+    if kind == "dict":
+        obj = {"value": 1}
+        obj["self"] = obj
+    elif kind == "list":
+        obj = [1]
+        obj.append(obj)
+    else:
+        obj = {"value": 1, "child": []}
+        obj["child"].append(obj)
+    visits = 0
+
+    def iteratee(value):
+        nonlocal visits
+        visits += 1
+        # Keep a missing cycle guard from hanging the test or exhausting memory.
+        if visits > 200:
+            pytest.fail("the cyclic input was repeatedly traversed")
+        return value
+
+    with pytest.raises(RecursionError):
+        if chained:
+            _.chain(obj).map_values_deep(iteratee).value()
+        else:
+            _.map_values_deep(obj, iteratee)
+
+
+@parametrize("explicit_none", [False, True])
+def test_map_values_deep_rejects_cycles_without_an_iteratee(explicit_none):
+    class BoundedDict(dict):
+        calls = 0
+
+        def items(self):
+            self.calls += 1
+            if self.calls > 5:
+                pytest.fail("the cyclic input was repeatedly traversed")
+            return super().items()
+
+    obj = BoundedDict()
+    obj["self"] = obj
+    args = (None,) if explicit_none else ()
+
+    with pytest.raises(RecursionError):
+        _.map_values_deep(obj, *args)
+
+
+@parametrize("child", [{"value": 1}, [1]])
+def test_map_values_deep_visits_shared_children_at_each_path(child):
+    obj = {"first": child, "second": child}
+    paths = []
+
+    def iteratee(value, path):
+        paths.append(path)
+        return value + 1
+
+    assert _.map_values_deep(obj, iteratee) is obj
+    assert obj["first"] is obj["second"] is child
+    key = "value" if isinstance(child, dict) else 0
+    assert child[key] == 3
+    assert paths == [["first", key], ["second", key]]
+
+
 def test_map_values_deep_non_object():
     assert _.map_values_deep(1) == 1
     assert _.map_values_deep(1, lambda value, path: (value, path), "foo") == (1, ["foo"])

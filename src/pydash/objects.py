@@ -1270,6 +1270,9 @@ def map_values_deep(
     Warning:
         `obj` is modified in place.
 
+    Raises:
+        RecursionError: If a list or dictionary contains a reference to an ancestor.
+
     Example:
 
         >>> x = {"a": 1, "b": {"c": 2}}
@@ -1309,15 +1312,20 @@ def map_values_deep(
         return [container, iter(entries), path]
 
     stack = [_frame(obj, root_path)]
+    ancestors = {id(obj)}
     while stack:
         container, pending, path = stack[-1]
         try:
             key, value = next(pending)
         except StopIteration:
+            ancestors.remove(id(container))
             stack.pop()
             continue
         child_path = [*path, key]
         if pyd.is_object(value):
+            if id(value) in ancestors:
+                raise RecursionError("Cyclic reference in map_values_deep")
+            ancestors.add(id(value))
             stack.append(_frame(value, child_path))
         else:
             mapped = value if iteratee is None else callit(iteratee, value, child_path)
