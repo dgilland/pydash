@@ -1256,13 +1256,14 @@ def is_match_cmp(source: t.Any) -> t.Callable[[t.Any], bool]:
     return lambda obj: is_match(obj, source)
 
 
-def is_match_with(
+def is_match_with(  # noqa: PLR0912
     obj: t.Any,
     source: t.Any,
     customizer: t.Any = None,
     _key: t.Any = UNSET,
     _obj: t.Any = UNSET,
     _source: t.Any = UNSET,
+    _seen: t.Any = None,
 ) -> bool:
     """
     This method is like :func:`is_match` except that it accepts customizer which is invoked to
@@ -1295,13 +1296,23 @@ def is_match_with(
     if _source is UNSET:
         _source = source
 
+    # A cyclic pair already being compared on this path matches
+    # coinductively, as in is_equal; without this, self-referential
+    # structures recurse until RecursionError.
+    pair = (id(obj), id(source))
+    if _seen is not None and pair in _seen:
+        return True
+    seen = (_seen or frozenset()) | {pair}
+
     both_sets = isinstance(source, Set) and isinstance(obj, Set)
 
     if both_sets and callable(customizer):
         # Set elements have no key, so each one can match any element of `obj`.
         equal = all(
             any(
-                is_match_with(item, value, customizer, _key=_key, _obj=_obj, _source=_source)
+                is_match_with(
+                    item, value, customizer, _key=_key, _obj=_obj, _source=_source, _seen=seen
+                )
                 for item in obj
             )
             for value in source
@@ -1329,7 +1340,7 @@ def is_match_with(
                 equal = False
             else:
                 equal = is_match_with(
-                    obj_value, value, customizer, _key=key, _obj=_obj, _source=_source
+                    obj_value, value, customizer, _key=key, _obj=_obj, _source=_source, _seen=seen
                 )
 
             if not equal:

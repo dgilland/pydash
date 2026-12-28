@@ -616,6 +616,25 @@ def test_is_match(case, expected):
     assert _.is_match_cmp(case[1])(case[0]) == expected
 
 
+def test_is_match_handles_cyclic_structures():
+    obj = {"name": "root"}
+    obj["self"] = obj
+    source = {"name": "root"}
+    source["self"] = source
+    assert _.is_match(obj, source) is True
+
+    mismatched = {"name": "other"}
+    mismatched["self"] = mismatched
+    assert _.is_match(obj, mismatched) is False
+
+    obj_list = [1]
+    obj_list.append(obj_list)
+    source_list = [1]
+    source_list.append(source_list)
+    assert _.is_match(obj_list, source_list) is True
+    assert _.is_match_with(obj, source, lambda *_args: None) is True
+
+
 @parametrize("factory", [dict, UserDict, ChainMap])
 @parametrize("key", ["1", "01", "+1", "-1"])
 def test_is_match_requires_literal_mapping_keys(factory, key):
