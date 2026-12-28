@@ -10,6 +10,7 @@ from bisect import bisect_left, bisect_right
 from collections import deque
 from collections.abc import Iterable, Iterator, Mapping, Sequence, Sized
 from functools import cmp_to_key
+from itertools import chain
 import math
 import typing as t
 
@@ -3124,6 +3125,46 @@ def iterduplicates(array):
             seen.append(item)
 
 
+def create_matcher(values, comparator=None, iteratee=None):
+    """
+    Create a predicate checking whether an already transformed item matches any of `values`.
+
+    Without `comparator`, each value is passed to `iteratee` at most once, when it is first needed,
+    and strings and integers are looked up in a set instead of being compared one by one.
+    """
+    iteratee = pyd.iteratee(iteratee)
+
+    if comparator is not None:
+        return lambda item: any(comparator(item, iteratee(value)) for value in values)
+
+    remaining = map(iteratee, values)
+    seen_primitives = set()
+    seen_others = []
+
+    def matches(item):
+        if _is_str_or_int(item):
+            if item in seen_primitives:
+                return True
+            candidates = seen_others
+        else:
+            candidates = chain(seen_primitives, seen_others)
+
+        if any(pyd.is_equal(item, value) for value in candidates):
+            return True
+
+        for value in remaining:
+            if _is_str_or_int(value):
+                seen_primitives.add(value)
+            else:
+                seen_others.append(value)
+            if pyd.is_equal(item, value):
+                return True
+
+        return False
+
+    return matches
+
+
 def iterintersection(array, other, comparator=None, iteratee=None):
     """Yield intersecting values between `array` and `other` using `comparator` to determine if they
     intersect."""
@@ -3133,10 +3174,7 @@ def iterintersection(array, other, comparator=None, iteratee=None):
         return
 
     use_cache = comparator is None
-
-    if comparator is None:
-        comparator = pyd.is_equal
-
+    matches = create_matcher(other, comparator=comparator, iteratee=iteratee)
     iteratee = pyd.iteratee(iteratee)
 
     # NOTE: Maintain ordering of yielded values based on `array` ordering.
@@ -3148,19 +3186,9 @@ def iterintersection(array, other, comparator=None, iteratee=None):
             if cmp_item in seen:
                 continue
             seen.append(cmp_item)
-        seen_others = []
 
-        for value in other:
-            cmp_value = iteratee(value)
-
-            if use_cache:
-                if cmp_value in seen_others:
-                    continue
-                seen_others.append(cmp_value)
-
-            if comparator(cmp_item, cmp_value):
-                yield item
-                break
+        if matches(cmp_item):
+            yield item
 
 
 def iterdifference(array, other, comparator=None, iteratee=None):
@@ -3184,27 +3212,15 @@ def iterdifference(array, other, comparator=None, iteratee=None):
         yield from (item for item in array if item not in excluded)
         return
 
-    if comparator is None:
-        comparator = pyd.is_equal
-
+    matches = create_matcher(other, comparator=comparator, iteratee=iteratee)
     iteratee = pyd.iteratee(iteratee)
 
-    def is_different(item, seen):
-        is_diff = True
-
-        if not use_cache or item not in seen:
-            for value in other:
-                if comparator(iteratee(item), iteratee(value)):
-                    is_diff = False
-                    break
-
-            if is_diff and use_cache:
-                seen.append(item)
-        return is_diff
-
     seen = []
-    not_seen = []
 
     for item in array:
-        if item in not_seen or is_different(item, seen):
+        if use_cache and item in seen:
+            yield item
+        elif not matches(iteratee(item)):
+            if use_cache:
+                seen.append(item)
             yield item
