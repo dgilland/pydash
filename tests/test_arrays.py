@@ -1910,6 +1910,13 @@ def test_intersection_with_deduplication_comparator_argument_order(array, expect
 
 
 @parametrize("function", [_.intersection, _.intersection_by, _.intersection_with])
+@parametrize("factory", [iter, deque, dict.fromkeys, lambda values: dict.fromkeys(values).keys()])
+def test_intersection_first_array_can_be_any_iterable(function, factory):
+    assert function(factory([1, 2, 3]), [3, 2, 9]) == [2, 3]
+    assert function(factory([1, 2, 3])) == [1, 2, 3]
+
+
+@parametrize("function", [_.intersection, _.intersection_by, _.intersection_with])
 @parametrize("factory", [list, tuple])
 @parametrize("values,expected", [([3, 1, 3, 2, 1], [3, 1, 2]), ([], []), ([3, 1, 2], [3, 1, 2])])
 def test_intersection_single_array_is_unique(function, factory, values, expected):

@@ -911,7 +911,7 @@ def interleave(*arrays: t.Iterable[T]) -> t.List[T]:
     return list(iterinterleave(*arrays))
 
 
-def intersection(array: t.Sequence[T], *others: t.Iterable[t.Any]) -> t.List[T]:
+def intersection(array: t.Iterable[T], *others: t.Iterable[t.Any]) -> t.List[T]:
     """
     Computes the intersection of all the passed-in arrays.
 
@@ -943,7 +943,7 @@ def intersection(array: t.Sequence[T], *others: t.Iterable[t.Any]) -> t.List[T]:
 
 @t.overload
 def intersection_by(
-    array: t.Sequence[T],
+    array: t.Iterable[T],
     *others: t.Iterable[t.Any],
     iteratee: t.Union[t.Callable[[T], t.Any], IterateeObjT],
 ) -> t.List[T]: ...
@@ -951,7 +951,7 @@ def intersection_by(
 
 @t.overload
 def intersection_by(
-    array: t.Sequence[T], *others: t.Union[t.Iterable[t.Any], t.Callable[[T], t.Any], IterateeObjT]
+    array: t.Iterable[T], *others: t.Union[t.Iterable[t.Any], t.Callable[[T], t.Any], IterateeObjT]
 ) -> t.List[T]: ...
 
 
@@ -980,7 +980,7 @@ def intersection_by(array, *others, **kwargs):
 
     .. versionadded:: 4.0.0
     """
-    array = array[:]
+    array = list(array)
 
     if others:
         iteratee, others = parse_iteratee("iteratee", *others, **kwargs)
@@ -1009,13 +1009,13 @@ def intersection_by(array, *others, **kwargs):
 
 @t.overload
 def intersection_with(
-    array: t.Sequence[T], *others: t.Iterable[T2], comparator: t.Callable[[T, T2], t.Any]
+    array: t.Iterable[T], *others: t.Iterable[T2], comparator: t.Callable[[T, T2], t.Any]
 ) -> t.List[T]: ...
 
 
 @t.overload
 def intersection_with(
-    array: t.Sequence[T], *others: t.Union[t.Iterable[T2], t.Callable[[T, T2], t.Any]]
+    array: t.Iterable[T], *others: t.Union[t.Iterable[T2], t.Callable[[T, T2], t.Any]]
 ) -> t.List[T]: ...
 
 
@@ -1046,7 +1046,7 @@ def intersection_with(array, *others, **kwargs):
 
     .. versionadded:: 4.0.0
     """
-    array = array[:]
+    array = list(array)
 
     if others:
         comparator, others = parse_iteratee("comparator", *others, **kwargs)
