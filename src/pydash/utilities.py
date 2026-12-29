@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import namedtuple
 from collections.abc import Iterator
 from datetime import datetime, timezone
+from decimal import Decimal
 from functools import partial, wraps
 from itertools import tee
 import math
@@ -303,7 +304,7 @@ def constant(value: T) -> t.Callable[..., T]:
 def default_to(value: t.Union[T, None], default_value: T2) -> t.Union[T, T2]:
     """
     Checks `value` to determine whether a default value should be returned in its place. The
-    `default_value` is returned if value is None.
+    `default_value` is returned if value is None or NaN.
 
     Args:
         default_value: Default value passed in by the user.
@@ -316,6 +317,8 @@ def default_to(value: t.Union[T, None], default_value: T2) -> t.Union[T, T2]:
         >>> default_to(1, 10)
         1
         >>> default_to(None, 10)
+        10
+        >>> default_to(float("nan"), 10)
         10
 
     .. versionadded:: 4.0.0
@@ -372,15 +375,16 @@ def default_to_any(value: t.Union[T, None], *default_values: T2) -> t.Union[T, T
 def default_to_any(value, *default_values):
     """
     Checks `value` to determine whether a default value should be returned in its place. The first
-    item that is not None of the `default_values` is returned.
+    item that is neither None nor NaN of the `default_values` is returned.
 
     Args:
         value: Value passed in by the user.
         *default_values: Default values passed in by the user.
 
     Returns:
-        Returns `value` if :attr:`value` is given otherwise returns the first not None value
-            of `default_values`.
+        Returns `value` if :attr:`value` is given otherwise returns the first value of
+            `default_values` that is neither None nor NaN. If every value is None or NaN, the
+            last one is returned.
 
     Example:
 
@@ -390,14 +394,24 @@ def default_to_any(value, *default_values):
         10
         >>> default_to_any(None, None, 20)
         20
+        >>> default_to_any(float("nan"), None, 20)
+        20
 
 
     .. versionadded:: 4.9.0
     """
     values = (value,) + default_values
     for val in values:
-        if val is not None:
+        if val is not None and not _is_nan(val):
             return val
+
+    return values[-1]
+
+
+def _is_nan(value: t.Any) -> bool:
+    return (isinstance(value, float) and math.isnan(value)) or (
+        isinstance(value, Decimal) and value.is_nan()
+    )
 
 
 @t.overload
