@@ -3117,8 +3117,14 @@ def iterunique(array, comparator=None, iteratee=None):  # noqa: PLR0912
 def iterduplicates(array):
     """Yield duplictes found in `array`."""
     seen = []
+    seen_nan = False
     for i, item in enumerate(array):
-        if item in seen:
+        if isinstance(item, float) and math.isnan(item):
+            # Distinct NaN objects compare unequal, but iterunique() counts them as one value.
+            if seen_nan:
+                yield i, item
+            seen_nan = True
+        elif item in seen:
             yield i, item
         else:
             seen.append(item)

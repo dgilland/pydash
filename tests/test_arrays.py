@@ -259,6 +259,29 @@ def test_duplicates_passes_index_and_collection_to_iteratee(arity):
     assert calls == list(zip(records, range(len(records))))
 
 
+@parametrize(
+    "case,expected_index",
+    [
+        (([1, float("nan"), 2, float("nan")],), 3),
+        (([float("nan"), float("nan"), float("nan")],), 1),
+        (([{"a": float("nan")}, {"a": 1}, {"a": float("nan")}], "a"), 2),
+        ((["1.5", "nan", "nan"], float), 2),
+    ],
+)
+def test_duplicates_finds_distinct_nan_values(case, expected_index):
+    result = _.duplicates(*case)
+
+    assert len(result) == 1
+    assert result[0] is case[0][expected_index]
+
+
+def test_duplicates_ignores_single_nan():
+    nan = float("nan")
+
+    assert _.duplicates([nan, 1, "nan", None]) == []
+    assert _.duplicates([nan, 1, 1]) == [1]
+
+
 def test_duplicates_applies_falsey_iteratee_shorthands():
     records = [{"": "same", "id": "first"}, {"": "same", "id": "second"}]
     original = [record.copy() for record in records]
