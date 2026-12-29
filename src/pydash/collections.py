@@ -1192,7 +1192,7 @@ def nest(collection: t.Iterable[t.Any], *properties: t.Any) -> t.Any:
 @t.overload
 def order_by(
     collection: t.Mapping[t.Any, T2],
-    keys: t.Iterable[t.Union[str, int]],
+    keys: t.Union[t.Iterable[t.Union[str, int]], str, int],
     orders: t.Union[t.Iterable[t.Union[bool, str]], bool],
     reverse: bool = False,
 ) -> t.List[T2]: ...
@@ -1201,7 +1201,7 @@ def order_by(
 @t.overload
 def order_by(
     collection: t.Mapping[t.Any, T2],
-    keys: t.Iterable[t.Union[str, int]],
+    keys: t.Union[t.Iterable[t.Union[str, int]], str, int],
     orders: None = None,
     reverse: bool = False,
 ) -> t.List[T2]: ...
@@ -1210,7 +1210,7 @@ def order_by(
 @t.overload
 def order_by(
     collection: t.Iterable[T],
-    keys: t.Iterable[t.Union[str, int]],
+    keys: t.Union[t.Iterable[t.Union[str, int]], str, int],
     orders: t.Union[t.Iterable[t.Union[bool, str]], bool],
     reverse: bool = False,
 ) -> t.List[T]: ...
@@ -1219,7 +1219,7 @@ def order_by(
 @t.overload
 def order_by(
     collection: t.Iterable[T],
-    keys: t.Iterable[t.Union[str, int]],
+    keys: t.Union[t.Iterable[t.Union[str, int]], str, int],
     orders: None = None,
     reverse: bool = False,
 ) -> t.List[T]: ...
@@ -1234,13 +1234,13 @@ def order_by(collection, keys, orders=None, reverse=False):  # noqa: PLR0912
 
     Args:
         collection: Collection to iterate over.
-        keys: List of string keys or integer keys/indexes to sort by. By default, keys will be
-            sorted in ascending order. To sort a string key in descending order, prepend a
-            ``"-"`` to the key name. For example, to sort the key value for ``"name"`` in
-            descending order, use ``"-name"``.
-        orders: Iterable of sort orders to apply for each key. ``True`` or ``"asc"``
-            corresponds to ascending order while ``False`` or ``"desc"`` is descending.
-            Defaults to ``None``.
+        keys: Key or list of keys to sort by, each a string key or an integer key/index. By
+            default, keys will be sorted in ascending order. To sort a string key in descending
+            order, prepend a ``"-"`` to the key name. For example, to sort the key value for
+            ``"name"`` in descending order, use ``"-name"``.
+        orders: Iterable of sort orders to apply for each key, or a single ``"asc"`` or
+            ``"desc"`` for the first key. ``True`` or ``"asc"`` corresponds to ascending order
+            while ``False`` or ``"desc"`` is descending. Defaults to ``None``.
         reverse (bool, optional): Whether to reverse the sort. Defaults to ``False``.
 
     Returns:
@@ -1270,6 +1270,8 @@ def order_by(collection, keys, orders=None, reverse=False):  # noqa: PLR0912
                                {'a': 1, 'b': 3}]
         >>> order_by([[3], [1], [2]], [0])
         [[1], [2], [3]]
+        >>> order_by([[3], [1], [2]], 0)
+        [[1], [2], [3]]
         >>> order_by([[3], [1], [2]], [0], ["desc"])
         [[3], [2], [1]]
 
@@ -1288,10 +1290,15 @@ def order_by(collection, keys, orders=None, reverse=False):  # noqa: PLR0912
     if isinstance(collection, Mapping):
         collection = collection.values()
 
+    if isinstance(keys, (str, int)):
+        keys = [keys]
+
     # Maintain backwards compatibility.
     if pyd.is_boolean(orders):
         reverse = orders
         orders = None
+    elif isinstance(orders, str):
+        orders = [orders]
     elif orders is not None:
         orders = list(orders)
 

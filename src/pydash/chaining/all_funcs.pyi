@@ -1185,28 +1185,28 @@ class AllFuncs:
     @t.overload
     def order_by(
         self: "Chain[t.Mapping[t.Any, T2]]",
-        keys: t.Iterable[t.Union[str, int]],
+        keys: t.Union[t.Iterable[t.Union[str, int]], str, int],
         orders: t.Union[t.Iterable[t.Union[bool, str]], bool],
         reverse: bool = False,
     ) -> "Chain[t.List[T2]]": ...
     @t.overload
     def order_by(
         self: "Chain[t.Mapping[t.Any, T2]]",
-        keys: t.Iterable[t.Union[str, int]],
+        keys: t.Union[t.Iterable[t.Union[str, int]], str, int],
         orders: None = None,
         reverse: bool = False,
     ) -> "Chain[t.List[T2]]": ...
     @t.overload
     def order_by(
         self: "Chain[t.Iterable[T]]",
-        keys: t.Iterable[t.Union[str, int]],
+        keys: t.Union[t.Iterable[t.Union[str, int]], str, int],
         orders: t.Union[t.Iterable[t.Union[bool, str]], bool],
         reverse: bool = False,
     ) -> "Chain[t.List[T]]": ...
     @t.overload
     def order_by(
         self: "Chain[t.Iterable[T]]",
-        keys: t.Iterable[t.Union[str, int]],
+        keys: t.Union[t.Iterable[t.Union[str, int]], str, int],
         orders: None = None,
         reverse: bool = False,
     ) -> "Chain[t.List[T]]": ...
