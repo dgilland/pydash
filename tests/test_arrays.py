@@ -1578,6 +1578,11 @@ def test_xor_by_deduplicates_unhashable_criteria():
     assert _.xor_by(iter(array), [], "id") == [array[0]]
 
 
+@parametrize("other", ["ab", {"a": 1, "b": 2}])
+def test_xor_treats_trailing_iterable_as_values(other):
+    assert _.xor(["a", "c"], other) == ["c", "b"]
+
+
 def test_xor_accepts_iterable_inputs_without_mutating_lists():
     array = [1, 2, 3]
     other = [2, 4]
