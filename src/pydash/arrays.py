@@ -10,6 +10,7 @@ from bisect import bisect_left, bisect_right
 from collections import deque
 from collections.abc import Iterable, Iterator, Mapping, Sequence, Sized
 from functools import cmp_to_key
+from itertools import islice
 import math
 import typing as t
 
@@ -2202,6 +2203,8 @@ def take_right_while(array, predicate=None):
         else:
             break
 
+    if isinstance(array, deque):
+        return list(islice(array, n, None))
     return array[n:]
 
 

@@ -1358,6 +1358,10 @@ def test_take_while(case, expected):
         (((1, 2, 3), 2), (2, 3)),
         (("abc", 2), "bc"),
         (([1, 2, 3], 1.5), [3]),
+        ((deque(),), []),
+        ((deque([1, 2, 3]), 0), []),
+        ((deque([1, 2, 3]), 2), [2, 3]),
+        ((deque([1, 2, 3]), 4), [1, 2, 3]),
     ],
 )
 def test_take_right(case, expected):
@@ -1385,6 +1389,20 @@ def test_take_right_respects_custom_iteration():
 )
 def test_take_right_while(case, expected):
     assert _.take_right_while(*case) == expected
+
+
+def test_take_right_while_bounded_deque():
+    queue = deque([0, 4, 2, 3, 4], maxlen=4)
+    visited = []
+
+    def predicate(value, index, array):
+        assert array is queue
+        visited.append(index)
+        return value > 2
+
+    assert _.take_right_while(queue, predicate) == [3, 4]
+    assert visited == [3, 2, 1]
+    assert list(queue) == [4, 2, 3, 4]
 
 
 @parametrize(
