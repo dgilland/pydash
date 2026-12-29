@@ -2449,6 +2449,10 @@ def unquote(text: t.Any, quote_char: t.Any = '"') -> str:
     if not quote_char:
         return text
     quote_length = len(quote_char)
+    if type(text) is str and type(quote_char) is str:
+        if text.startswith(quote_char) and text.endswith(quote_char, quote_length):
+            return text[quote_length:-quote_length]
+        return text
     inner = text[quote_length:-quote_length]
 
     if text == f"{quote_char}{inner}{quote_char}":

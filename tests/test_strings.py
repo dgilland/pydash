@@ -1527,6 +1527,23 @@ def test_unquote_removes_one_delimiter_pair():
     assert _.unquote("****hello****", "**") == "**hello**"
 
 
+def test_unquote_preserves_delimiter_subclass_formatting():
+    class FormattedDelimiter(str):
+        def __format__(self, spec):
+            return "!"
+
+    assert _.unquote("!hello!", FormattedDelimiter('"')) == "hello"
+
+
+def test_unquote_preserves_text_subclass_slicing():
+    class CustomSlice(str):
+        def __getitem__(self, key):
+            return "custom slice"
+
+    text = CustomSlice('"hello"')
+    assert _.unquote(text) is text
+
+
 @parametrize(
     "case,expected",
     [  # noqa
