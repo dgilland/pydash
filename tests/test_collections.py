@@ -895,6 +895,42 @@ def test_order_by_accepts_asc_and_desc(orders, expected):
     assert _.order_by([[2, 1], [1, 1], [1, 2]], [0, 1], orders) == expected
 
 
+@pytest.mark.parametrize(
+    "args,expected_ids",
+    [
+        (("age",), [2, 3, 1]),
+        (("-age",), [1, 3, 2]),
+        (("address.zip",), [3, 1, 2]),
+        (("age", "desc"), [1, 3, 2]),
+        (("age", "asc"), [2, 3, 1]),
+        (("age", ["desc"]), [1, 3, 2]),
+        (("age", None, True), [1, 3, 2]),
+        ((["age"], "desc"), [1, 3, 2]),
+    ],
+)
+def test_order_by_accepts_single_key(args, expected_ids):
+    people = [
+        {"id": 1, "age": 40, "address": {"zip": "b"}},
+        {"id": 2, "age": 20, "address": {"zip": "c"}},
+        {"id": 3, "age": 30, "address": {"zip": "a"}},
+    ]
+
+    assert [person["id"] for person in _.order_by(people, *args)] == expected_ids
+
+
+def test_order_by_accepts_single_index():
+    rows = [["b", 1], ["a", 2], ["c", 0]]
+
+    assert _.order_by(rows, 0) == [["a", 2], ["b", 1], ["c", 0]]
+    assert _.order_by(rows, 1) == [["c", 0], ["b", 1], ["a", 2]]
+    assert _.order_by(rows, 1, "desc") == [["a", 2], ["b", 1], ["c", 0]]
+
+
+def test_order_by_rejects_unknown_single_order():
+    with pytest.raises(ValueError, match="Invalid sort order: 'down'"):
+        _.order_by([{"a": 1}], "a", "down")
+
+
 def test_order_by_does_not_truth_test_order_iterable():
     class Directions:
         def __init__(self, directions):

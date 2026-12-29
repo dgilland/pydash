@@ -167,6 +167,17 @@ def test_mypy_order_by_numeric_keys() -> None:
 
 
 @pytest.mark.mypy_testing
+def test_mypy_order_by_single_key() -> None:
+    rows = [[2], [1]]
+    mapping = {"second": {"a": 2}, "first": {"a": 1}}
+    assert_type(_.order_by(rows, 0), t.List[t.List[int]])
+    assert_type(_.order_by(rows, 0, "desc"), t.List[t.List[int]])
+    assert_type(_.order_by(mapping, "a"), t.List[t.Dict[str, int]])
+    assert_type(_.chain(rows).order_by(0).value(), t.List[t.List[int]])
+    assert_type(_.chain(mapping).order_by("a", ["desc"]).value(), t.List[t.Dict[str, int]])
+
+
+@pytest.mark.mypy_testing
 def test_mypy_partition() -> None:
     reveal_type(_.partition([1, 2, 3, 4], lambda x: x >= 3))  # R: builtins.list[builtins.list[builtins.int]]
 
