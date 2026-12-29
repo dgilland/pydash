@@ -1,4 +1,5 @@
 from collections import defaultdict
+from decimal import Decimal
 import gc
 from itertools import islice
 import time
@@ -161,6 +162,20 @@ def test_default_to_any(case, expected):
 )
 def test_default_to(case, expected):
     assert _.default_to(*case) == expected
+
+
+@parametrize("value", [float("nan"), Decimal("NaN")])
+def test_default_to_nan(value):
+    assert _.default_to(value, 10) == 10
+    assert _.default_to_any(value, None, 20) == 20
+    assert _.default_to_any(None, value, 20) == 20
+
+
+def test_default_to_all_nan_or_none_returns_last():
+    nan = float("nan")
+    assert _.default_to(nan, nan) is not None
+    assert _.default_to_any(nan, None) is None
+    assert _.default_to_any(None, None) is None
 
 
 @parametrize("case,expected", [((1,), 1), ((1, 2), 1), ((), None)])
