@@ -2659,7 +2659,8 @@ def xor(array: t.Iterable[T], *lists: t.Iterable[T]) -> t.List[T]:
 
     .. versionadded:: 1.0.0
     """
-    return xor_by(array, *lists)
+    # A trailing string or dict is an iterable here, never an iteratee shorthand.
+    return xor_by(array, *lists, iteratee=pyd.identity)
 
 
 @t.overload
