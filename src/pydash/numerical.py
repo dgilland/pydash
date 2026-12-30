@@ -6,6 +6,7 @@ Numerical/mathematical related functions.
 
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Iterator, Mapping, Sized
 import decimal
 from fractions import Fraction
@@ -883,6 +884,10 @@ def moving_mean(
     size = int(size)
     if size <= 0:
         raise ValueError("size must be positive")
+    if isinstance(array, deque):
+        if size > len(array):
+            return []
+        array = list(array)
 
     for i in range(size - 1, len(array) + 1):
         window = array[i - size : i]
