@@ -86,6 +86,9 @@ __all__ = (
     "values",
 )
 
+#: Characters that make a value of ``to_boolean`` a regular expression instead of a plain word.
+RE_PATTERN_SYNTAX = re.compile(r"[\\.^$*+?{}\[\]|()]")
+
 T = t.TypeVar("T")
 T2 = t.TypeVar("T2")
 T3 = t.TypeVar("T3")
@@ -2043,8 +2046,11 @@ def to_boolean(
     If a string value is provided that isn't recognized as having a common boolean conversion, then
     the returned value is ``None``. Non-string values of `obj` are converted using ``bool``.
     Optionally, `true_values` and `false_values` can be overridden but each value must be a string.
-    Values can also be regular expression patterns. Each pattern is matched independently, so its
-    flags and capture groups do not affect other patterns.
+    A plain value has to be equal to the whole string. Values can also be regular expression
+    patterns, which are matched at the start of the string. Each pattern is matched independently,
+    so its flags and capture groups do not affect other patterns. A value with a special character,
+    like the dot in ``1.0``, is a pattern too. Use ``re.escape(value) + "$"`` to match only that
+    text.
 
     Args:
         obj: Object to convert.
@@ -2067,8 +2073,10 @@ def to_boolean(
         >>> to_boolean("0")
         False
         >>> assert to_boolean("a") is None
+        >>> assert to_boolean("10") is None
         >>> to_boolean("YES", true_values=("^other$", "(?i)^yes$"))
         True
+        >>> assert to_boolean("1.05", true_values=(re.escape("1.0") + "$",)) is None
 
     .. versionadded:: 3.0.0
     """
@@ -2079,7 +2087,9 @@ def to_boolean(
             if text.lower() in [val.lower() for val in vals]:
                 return True
             else:
-                return any(re.match(val, text, re.IGNORECASE) for val in vals)
+                # A plain word only counts as the whole text, not as the start of it.
+                patterns = [val for val in vals if RE_PATTERN_SYNTAX.search(val)]
+                return any(re.match(val, text, re.IGNORECASE) for val in patterns)
 
         if true_values and boolean_match(obj, true_values):
             value = True
