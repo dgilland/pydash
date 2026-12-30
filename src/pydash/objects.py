@@ -2048,7 +2048,9 @@ def to_boolean(
     Optionally, `true_values` and `false_values` can be overridden but each value must be a string.
     A plain value has to be equal to the whole string. Values can also be regular expression
     patterns, which are matched at the start of the string. Each pattern is matched independently,
-    so its flags and capture groups do not affect other patterns.
+    so its flags and capture groups do not affect other patterns. A value with a special character,
+    like the dot in ``1.0``, is a pattern too. Use ``re.escape(value) + "$"`` to match only that
+    text.
 
     Args:
         obj: Object to convert.
@@ -2074,6 +2076,7 @@ def to_boolean(
         >>> assert to_boolean("10") is None
         >>> to_boolean("YES", true_values=("^other$", "(?i)^yes$"))
         True
+        >>> assert to_boolean("1.05", true_values=(re.escape("1.0") + "$",)) is None
 
     .. versionadded:: 3.0.0
     """
