@@ -1,4 +1,4 @@
-from collections import UserDict
+from collections import UserDict, deque
 from decimal import Decimal, Inexact, localcontext
 from fractions import Fraction
 import math
@@ -376,6 +376,13 @@ def test_min_default(collection, default, expected):
 )
 def test_moving_mean(case, expected):
     assert _.moving_mean(*case) == expected
+
+
+@parametrize("size,expected", [(2, [25.0, 35.0]), (3, [30.0]), (4, [])])
+def test_moving_mean_deque(size, expected):
+    samples = deque([10, 20, 30, 40], maxlen=3)
+    assert _.moving_mean(samples, size) == expected
+    assert list(samples) == [20, 30, 40]
 
 
 @parametrize("array", [[], [1, 2, 3]])
