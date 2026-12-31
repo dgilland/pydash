@@ -152,6 +152,7 @@ def test_difference_iterable_respects_callbacks_and_keeps_references():
         (([1, 2, 3, 4, 5], 1), [2, 3, 4, 5]),
         (([1, 2, 3, 4, 5], 2), [3, 4, 5]),
         (([1, 2, 3, 4, 5], 5), []),
+        (((1, 2, 3), 3), []),
         (([1, 2, 3, 4, 5], 6), []),
         (([1, 2, 3, 4, 5], 0.5), [1, 2, 3, 4, 5]),
         (([1, 2, 3, 4, 5], 1.5), [2, 3, 4, 5]),
@@ -160,6 +161,14 @@ def test_difference_iterable_respects_callbacks_and_keeps_references():
 )
 def test_drop(case, expected):
     assert _.drop(*case) == expected
+
+
+def test_drop_returns_a_shallow_copy_for_negative_counts():
+    items = [object(), object()]
+    result = _.drop(items, -1)
+    assert result is not items
+    assert result == items
+    assert _.drop(items)[0] is items[1]
 
 
 @parametrize(
