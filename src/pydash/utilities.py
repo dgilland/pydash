@@ -1148,6 +1148,10 @@ def result(obj: None, key: t.Any, default: None = None) -> None: ...
 
 
 @t.overload
+def result(obj: None, key: t.Any, default: t.Callable[[], T]) -> T: ...
+
+
+@t.overload
 def result(obj: None, key: t.Any, default: T) -> T: ...
 
 
@@ -1158,16 +1162,16 @@ def result(obj: t.Any, key: t.Any, default: t.Any = None) -> t.Any: ...
 def result(obj, key, default=None):
     """
     Return the value of property `key` on `obj`. If `key` value is a function it will be invoked and
-    its result returned, else the property value is returned. If `obj` is falsey then `default` is
-    returned.
+    its result returned, else the property value is returned. A falsy object or missing path uses
+    the default, invoking it first if it is callable.
 
     Args:
         obj: Object to retrieve result from.
         key: Key or index to get result from.
-        default: Default value to return if `obj` is falsey. Defaults to ``None``.
+        default: Fallback value or zero-argument callable. Defaults to ``None``.
 
     Returns:
-        Result of ``obj[key]`` or ``None``.
+        Resolved property value or the resolved default.
 
     Example:
 
@@ -1190,6 +1194,8 @@ def result(obj, key, default=None):
         Added ``default`` argument.
     """
     if not obj:
+        if callable(default):
+            return default()
         return default
 
     # A key that is present as-is, such as a dotted key in a dict, wins over reading
