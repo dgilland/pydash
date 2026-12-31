@@ -690,7 +690,15 @@ def median(collection, iteratee=None):
     else:
         left = int(middle - 1.5)
         right = int(middle - 0.5)
-        middle_sum = collection[left] + collection[right]
+        left_value, right_value = collection[left], collection[right]
+        try:
+            middle_sum = left_value + right_value
+        except OverflowError:
+            if (type(left_value) is int and type(right_value) is float) or (
+                type(left_value) is float and type(right_value) is int
+            ):
+                return statistics.mean((left_value, right_value))
+            raise
         if (
             isinstance(middle_sum, float)
             and math.isinf(middle_sum)
