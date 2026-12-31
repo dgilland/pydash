@@ -810,6 +810,19 @@ def test_result(case, expected):
     assert _.result(*case) == expected
 
 
+@parametrize("obj", [None, {}, [], False])
+def test_result_calls_default_once_for_falsy_object(obj):
+    calls = []
+    value = object()
+
+    def fallback():
+        calls.append(True)
+        return value
+
+    assert _.result(obj, "missing", fallback) is value
+    assert calls == [True]
+
+
 @parametrize(
     "case,delay_count,delay_times",
     [
