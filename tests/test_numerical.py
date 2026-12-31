@@ -310,6 +310,27 @@ def test_median_iterator(values, expected):
     assert _.median(iter(values)) == expected
 
 
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ((-1.7e308, 1 << 1024), 4.8846567431157984e306),
+        ((-(1 << 1024), 1.7e308), -4.8846567431157984e306),
+        ((0.0, 1 << 1024), float(1 << 1023)),
+    ],
+)
+def test_median_only_converts_a_large_mixed_mean_at_the_end(values, expected):
+    assert _.median(values) == expected
+
+
+def test_median_preserves_an_overflow_from_custom_arithmetic():
+    class FailingFloat(float):
+        def __add__(self, other):
+            raise OverflowError("custom arithmetic")
+
+    with pytest.raises(OverflowError, match="custom arithmetic"):
+        _.median([FailingFloat(-1.0), 1])
+
+
 def test_median_iterator_with_iteratee():
     values = ({"value": value} for value in [3, 1, 2])
     assert _.median(values, "value") == 2
