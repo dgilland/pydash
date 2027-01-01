@@ -1810,3 +1810,16 @@ def test_replace_reuses_compiled_flags(ignore_case, capsys):
 )
 def test_fractional_position_or_length_is_truncated(func, args, expected):
     assert func(*args) == expected
+
+
+@parametrize(
+    "case,expected",
+    [
+        (Decimal("Infinity"), "Infinity"),
+        (Decimal("-Infinity"), "-Infinity"),
+        (float("-inf"), "-inf"),
+        (Decimal("NaN"), "NaN"),
+    ],
+)
+def test_number_format_does_not_group_non_finite_numbers(case, expected):
+    assert _.number_format(case) == expected

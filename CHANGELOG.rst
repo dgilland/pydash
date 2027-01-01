@@ -189,6 +189,7 @@ Unreleased
 - Prevent access to object paths that leak module globals.
 - ``parse_int`` now defaults to base 10 instead of inferring base 16 for any hex-parseable string (e.g. ``parse_int("10")`` now returns ``10``, not ``16``). Base 16 is inferred only for strings that aren't valid decimal, such as ``"0x1f"`` or ``"ff"``. (**breaking change**)
 - Keep text such as ``a < b > c`` in ``strip_tags``. A ``<`` that is not followed by a letter, ``/``, ``!`` or ``?`` does not start a tag, but everything from it to the next ``>`` was removed.
+- Stop inserting the order separator into non-finite numbers in ``number_format``. ``number_format(Decimal("Infinity"))`` returned ``"In,fin,ity"``, and it now returns ``"Infinity"``.
 
 
 v8.1.0 (2026-08-29)
