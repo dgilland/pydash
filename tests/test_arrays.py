@@ -1311,6 +1311,27 @@ def test_split_at(case, expected):
     assert _.split_at(*case) == expected
 
 
+@parametrize(
+    "index,expected",
+    [(0, [[], [1, 2, 3]]), (2, [[1, 2], [3]]), (-2, [[1], [2, 3]]), (5, [[1, 2, 3], []])],
+)
+def test_split_at_deque(index, expected):
+    queue = deque([1, 2, 3])
+    assert _.split_at(queue, index) == expected
+    assert list(queue) == [1, 2, 3]
+
+
+@parametrize(
+    "values,initial,tail",
+    [([], [], []), ([1], [], []), ([1, 2, 3], [1, 2], [2, 3])],
+)
+def test_initial_and_tail_deque(values, initial, tail):
+    queue = deque(values)
+    assert _.initial(queue) == initial
+    assert _.tail(queue) == tail
+    assert list(queue) == values
+
+
 @parametrize("case,expected", [([1, 2, 3], [2, 3]), ([], [])])
 def test_tail(case, expected):
     assert _.tail(case) == expected

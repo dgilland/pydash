@@ -857,6 +857,8 @@ def initial(array: t.Sequence[T]) -> t.Sequence[T]:
 
     .. versionadded:: 1.0.0
     """
+    if isinstance(array, deque):
+        array = list(array)
     return array[:-1]
 
 
@@ -2072,6 +2074,8 @@ def split_at(array: t.Sequence[T], index: int) -> t.List[t.Sequence[T]]:
 
     .. versionadded:: 2.0.0
     """
+    if isinstance(array, deque):
+        array = list(array)
     return [array[:index], array[index:]]
 
 
@@ -2095,6 +2099,8 @@ def tail(array: t.Sequence[T]) -> t.Sequence[T]:
     .. versionchanged:: 4.0.0
         Renamed from ``rest`` to ``tail``.
     """
+    if isinstance(array, deque):
+        array = list(array)
     return array[1:]
 
 
