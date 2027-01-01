@@ -1294,6 +1294,17 @@ def transpose(array: t.Iterable[t.Iterable[T]]) -> t.List[t.List[T]]:
     """
     trans: t.List[t.List[T]] = []
 
+    # Avoid a generic path assignment per cell for rectangular sequences.
+    # Keep iterators single-pass and preserve gap filling for ragged rows.
+    if (type(array) is list or type(array) is tuple) and array and type(array[0]) in (list, tuple):
+        width = len(array[0])
+        if all((type(row) is list or type(row) is tuple) and len(row) == width for row in array):
+            trans = [[] for _ in range(width)]
+            for row in array:
+                for column, value in enumerate(row):
+                    trans[column].append(value)
+            return trans
+
     for y, row in iterator(array):
         for x, col in iterator(row):
             trans = pyd.set_(trans, [x, y], col)

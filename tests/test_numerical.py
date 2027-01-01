@@ -776,6 +776,18 @@ def test_transpose(case, expected):
     assert _.transpose(case) == expected
 
 
+def test_transpose_sequences():
+    assert _.transpose([]) == []
+    assert _.transpose([[], ()]) == []
+    assert _.transpose(((1, None), [2, 3])) == [[1, 2], [None, 3]]
+    assert _.transpose([[1, 2], [], [3]]) == [[1, None, 3], [2]]
+
+
+def test_transpose_iterators():
+    assert _.transpose(iter([iter([1, 2]), iter([3, 4])])) == [[1, 3], [2, 4]]
+    assert _.transpose([[1], iter([2])]) == [[1, 2]]
+
+
 @parametrize(
     "case,expected",
     [
