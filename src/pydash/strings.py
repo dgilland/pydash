@@ -1069,7 +1069,9 @@ def number_format(
                 sign = "-"
 
         # Group from the right without reversing the separator text.
-        int_part = sign + order_separator.join(chop_right(int_part, 3))
+        if int_part.isdigit():
+            int_part = order_separator.join(chop_right(int_part, 3))
+        int_part = sign + int_part
 
         text = decimal_separator.join(pyd.compact([int_part, dec_part]))
 
