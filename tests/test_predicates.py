@@ -1016,3 +1016,20 @@ def test_is_match_does_not_truth_test_iterable_sources():
     assert _.is_match([1, 2], Source([1]))
     assert not _.is_match([2], Source([1]))
     assert not _.is_match([], iter([1]))
+
+
+@parametrize(
+    "obj,source,expected",
+    [
+        (b"abc", b"ab", False),
+        (b"abc", b"abc", True),
+        ({"a": b"abc"}, {"a": b"ab"}, False),
+        ({"a": b"abc"}, {"a": b""}, False),
+        ({"a": b""}, {"a": b""}, True),
+        ({"a": [97, 98]}, {"a": b"ab"}, False),
+        ({"a": bytearray(b"abc")}, {"a": bytearray(b"ab")}, False),
+        ({"a": b"abc"}, {"a": []}, False),
+    ],
+)
+def test_is_match_compares_bytes_as_whole_values(obj, source, expected):
+    assert _.is_match(obj, source) is expected

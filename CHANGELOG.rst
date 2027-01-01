@@ -189,6 +189,7 @@ Unreleased
 - Prevent access to object paths that leak module globals.
 - ``parse_int`` now defaults to base 10 instead of inferring base 16 for any hex-parseable string (e.g. ``parse_int("10")`` now returns ``10``, not ``16``). Base 16 is inferred only for strings that aren't valid decimal, such as ``"0x1f"`` or ``"ff"``. (**breaking change**)
 - Keep text such as ``a < b > c`` in ``strip_tags``. A ``<`` that is not followed by a letter, ``/``, ``!`` or ``?`` does not start a tag, but everything from it to the next ``>`` was removed.
+- Compare ``bytes`` and ``bytearray`` values as a whole in ``is_match``, ``is_match_with`` and ``matches``, instead of integer by integer. ``is_match({"t": b"abc"}, {"t": b"ab"})`` returned ``True``, so ``filter_`` kept records whose bytes only started with the source bytes.
 
 
 v8.1.0 (2026-08-29)
