@@ -1321,7 +1321,9 @@ def is_match_with(  # noqa: PLR0912
         # A NaN element cannot be found by subset comparison when it is a
         # distinct object, so match it against any NaN element of obj.
         equal = all(value in obj or any(_both_nan(item, value) for item in obj) for value in source)
-    elif isinstance(source, (Mapping, Iterable)) and not isinstance(source, str):
+    elif isinstance(source, (Mapping, Iterable)) and not isinstance(
+        source, (str, bytes, bytearray)
+    ):
         # An empty source matches vacuously, including one-shot iterators.
         equal = True
         empty = True
@@ -1346,7 +1348,11 @@ def is_match_with(  # noqa: PLR0912
             if not equal:
                 break
 
-        if empty and _key is not UNSET and (obj is None or isinstance(obj, (str, *NUMBER_TYPES))):
+        if (
+            empty
+            and _key is not UNSET
+            and (obj is None or isinstance(obj, (str, bytes, bytearray, *NUMBER_TYPES)))
+        ):
             # An empty property value, as in {"a": []}, matches a list or dict but no plain value.
             result = (
                 callit(customizer, obj, source, _key, _obj, _source)
