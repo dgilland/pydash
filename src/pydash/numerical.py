@@ -1452,6 +1452,15 @@ def _center_values(values):
         shifted = [value - offset for value in values]
         if all(map(math.isfinite, shifted)):
             return shifted
+    elif all(
+        type(value) is int or (type(value) is float and value.is_integer()) for value in values
+    ):
+        # Shift in integer arithmetic before a mixed subtraction can round the integer.
+        # Keeping the shifted mean below one also preserves small deviations near zero.
+        origin = sum(map(int, values)) // len(values)
+        shifted = [int(value) - origin for value in values]
+        if all(abs(value) <= 2**53 for value in shifted):
+            return shifted
     return values
 
 

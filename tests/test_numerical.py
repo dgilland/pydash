@@ -1188,3 +1188,17 @@ class OverflowingFloat(float):
 def test_zscore_preserves_custom_subtraction_errors(number_type):
     with pytest.raises(OverflowError, match="custom subtraction"):
         _.zscore([number_type(1), number_type(2)])
+
+
+@parametrize("values", [[1e16, 10**16 + 1], [10**16, 1e16 + 2], [-1e16, -(10**16) + 1]])
+def test_mixed_integral_samples_preserve_small_differences(values):
+    distance = int(values[1]) - int(values[0])
+    assert _.variance(iter(values)) == (distance / 2) ** 2
+    assert _.std_deviation(dict(enumerate(values))) == distance / 2
+    assert _.zscore(values) == [-1.0, 1.0]
+
+
+@parametrize("sign", [-1, 1])
+def test_mixed_integral_samples_preserve_small_zscores(sign):
+    assert _.zscore([1e16, -1e16, sign])[-1] * sign > 0
+    assert _.zscore([float(2**52), -(2**52), 0, sign])[2] * sign < 0
