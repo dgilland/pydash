@@ -864,6 +864,20 @@ def test_order_by(case, expected):
     assert _.order_by(*case) == expected
 
 
+def test_order_by_single_key_reads_each_record_once():
+    reads = []
+
+    class Row(dict):
+        def get(self, key, default=None):
+            reads.append(key)
+            return super().get(key, default)
+
+    rows = [Row(score=score, id=i) for i, score in enumerate([2, 1, 3, 2])]
+    result = _.order_by(iter(rows), ["-score"])
+    assert [row["id"] for row in result] == [2, 0, 3, 1]
+    assert reads == ["score"] * len(rows)
+
+
 def test_order_by_accepts_iterable_orders():
     items = [
         {"a": 1, "b": 1, "id": "first"},
