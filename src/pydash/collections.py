@@ -1325,6 +1325,11 @@ def order_by(collection, keys, orders=None, reverse=False):  # noqa: PLR0912
 
             comparers.append((pyd.property_(key), order))
 
+    if len(comparers) == 1:
+        # sort_by evaluates the path once per record, including nested paths.
+        getter, direction = comparers[0]
+        return sort_by(collection, getter, reverse=not reverse if direction < 0 else reverse)
+
     def comparison(left, right):
         # pylint: disable=useless-else-on-loop,missing-docstring
         for func, mult in comparers:
